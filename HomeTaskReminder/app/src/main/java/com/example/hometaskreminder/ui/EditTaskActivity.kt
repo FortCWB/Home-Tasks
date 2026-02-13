@@ -1,0 +1,278 @@
+package com.example.hometaskreminder.ui
+
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.os.Bundle
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.hometaskreminder.R
+import com.example.hometaskreminder.data.Task
+import com.example.hometaskreminder.utils.AlarmScheduler
+import com.example.hometaskreminder.utils.DateTimeUtils
+import com.example.hometaskreminder.viewmodel.TaskViewModel
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+class EditTaskActivity : AppCompatActivity() {
+    private val viewModel: TaskViewModel by viewModels()
+    private lateinit var titleEditText: EditText
+    private lateinit var descriptionEditText: EditText
+    private lateinit var dateButton: Button
+    private lateinit var timeButton: Button
+    private lateinit var recurringCheckBox: CheckBox
+    private lateinit var frequencySpinner: Spinner
+    private lateinit var frequencyUnitSpinner: Spinner
+    private lateinit var endDateButton: Button
+    private lateinit var endDateContainer: LinearLayout
+    private lateinit var indefiniteCheckBox: CheckBox
+    private lateinit var recurringOptionsContainer: LinearLayout
+    private lateinit var saveButton: Button
+    private lateinit var deleteButton: Button
+
+    private var taskId: Long = -1
+    private var selectedDate: Long = System.currentTimeMillis()
+    private var notificationTime: Int = 540 // minutes since midnight, default 9:00 AM
+    private var selectedEndDate: Long? = null
+    private var isRecurring = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_edit_task)
+
+        taskId = intent.getLongExtra("TASK_ID", -1)
+
+        titleEditText = findViewById(R.id.titleEditText)
+        descriptionEditText = findViewById(R.id.descriptionEditText)
+        dateButton = findViewById(R.id.dateButton)
+        timeButton = findViewById(R.id.timeButton)
+        recurringCheckBox = findViewById(R.id.recurringCheckBox)
+        frequencySpinner = findViewById(R.id.frequencySpinner)
+        frequencyUnitSpinner = findViewById(R.id.frequencyUnitSpinner)
+        endDateButton = findViewById(R.id.endDateButton)
+        endDateContainer = findViewById(R.id.endDateContainer)
+        indefiniteCheckBox = findViewById(R.id.indefiniteCheckBox)
+        recurringOptionsContainer = findViewById(R.id.recurringOptionsContainer)
+        saveButton = findViewById(R.id.saveButton)
+        deleteButton = findViewById(R.id.deleteButton)
+
+        if (taskId != -1L) {
+            lifecycleScope.launch {
+                loadTask()
+            }
+        } else {
+            Toast.makeText(this, "Error loading task", Toast.LENGTH_SHORT).show()
+            finish()
+        }
+
+        dateButton.setOnClickListener { showDatePicker(true) }
+        timeButton.setOnClickListener { showTimePicker() }
+        endDateButton.setOnClickListener { showDatePicker(false) }
+
+        recurringCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            isRecurring = isChecked
+            recurringOptionsContainer.visibility = if (isChecked) LinearLayout.VISIBLE else LinearLayout.GONE
+        }
+
+        indefiniteCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            endDateContainer.visibility = if (isChecked) LinearLayout.GONE else LinearLayout.VISIBLE
+        }
+
+        saveButton.setOnClickListener { saveTask() }
+        deleteButton.setOnClickListener { deleteTask() }
+    }
+
+    private suspend fun loadTask() {
+        val task = viewModel.getTaskById(taskId) ?: return
+        selectedDate = task.dueDate
+        notificationTime = task.notificationTime
+        isRecurring = task.isRecurring
+        selectedEndDate = task.recurringEndDate
+
+        titleEditText.setText(task.title)
+        descriptionEditText.setText(task.description)
+        updateDateButtonText()
+        updateTimeButtonText()
+
+        if (isRecurring) {
+            recurringCheckBox.isChecked = true
+            recurringOptionsContainer.visibility = LinearLayout.VISIBLE
+            
+            val freqAdapter = frequencySpinner.adapter as? ArrayAdapter<String>
+            freqAdapter?.let {
+                val pos = it.getPosition(task.recurringFrequency.toString())
+                if (pos >= 0) frequencySpinner.setSelection(pos)
+            }
+
+            val unitAdapter = frequencyUnitSpinner.adapter as? ArrayAdapter<String>
+            unitAdapter?.let {
+                val pos = it.getPosition(task.recurringUnit)
+                if (pos >= 0) frequencyUnitSpinner.setSelection(pos)
+            }
+
+            if (task.recurringEndDate != null) {
+                indefiniteCheckBox.isChecked = false
+                endDateButton.isEnabled = true
+                endDateButton.text = DateTimeUtils.formatDate(task.recurringEndDate!!)
+            } else {
+                indefiniteCheckBox.isChecked = true
+                endDateButton.isEnabled = false
+            }
+        }
+    }
+
+    private fun showDatePicker(isStartDate: Boolean) {
+        val today = LocalDate.now()
+        val dialog = DatePickerDialog(
+            this,
+            { _, year, month, dayOfMonth ->
+                val selectedMillis = DateTimeUtils.toMillis(year, month + 1, dayOfMonth)
+                if (isStartDate) {
+                    selectedDate = selectedMillis
+                    updateDateButtonText()
+                } else {
+                    selectedEndDate = selectedMillis
+                    endDateButton.text = DateTimeUtils.formatDate(selectedMillis)
+                }
+            },
+            today.year,
+            today.monthValue - 1,
+            today.dayOfMonth
+        )
+        dialog.show()
+    }
+
+    private fun updateDateButtonText() {
+        dateButton.text = DateTimeUtils.formatDate(selectedDate)
+    }
+
+    private fun updateTimeButtonText() {
+        val hours = notificationTime / 60
+        val minutes = notificationTime % 60
+        timeButton.text = String.format("%02d:%02d", hours, minutes)
+    }
+
+    private fun showTimePicker() {
+        val hours = notificationTime / 60
+        val minutes = notificationTime % 60
+        
+        val dialog = TimePickerDialog(
+            this,
+            { _, hourOfDay, minute ->
+                notificationTime = hourOfDay * 60 + minute
+                updateTimeButtonText()
+            },
+            hours,
+            minutes,
+            true
+        )
+        dialog.show()
+    }
+
+    private fun saveTask() {
+        val title = titleEditText.text.toString().trim()
+        val description = descriptionEditText.text.toString().trim()
+
+        if (title.isEmpty()) {
+            titleEditText.error = "Task title is required"
+            return
+        }
+
+        val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1
+        val frequencyUnit = frequencyUnitSpinner.selectedItem?.toString() ?: "DAYS"
+        val endDate = if (isRecurring && !indefiniteCheckBox.isChecked) selectedEndDate else null
+
+        val task = Task(
+            id = taskId,
+            title = title,
+            description = description,
+            dueDate = selectedDate,
+            notificationTime = notificationTime,
+            isRecurring = isRecurring,
+            recurringFrequency = frequency,
+            recurringUnit = frequencyUnit,
+            recurringEndDate = endDate
+        )
+
+        // Cancel old alarm and schedule new one only if date/time is in the future
+        AlarmScheduler.cancelTaskNotification(this, taskId)
+        if (!DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+            AlarmScheduler.scheduleTaskNotification(this, task)
+        }
+
+        viewModel.updateTask(task)
+        finish()
+    }
+
+    private fun deleteTask() {
+        val buttonLayout = android.widget.LinearLayout(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            setPadding(16, 8, 16, 8)
+        }
+
+        val confirmButton = android.widget.Button(this).apply {
+            text = "Confirm"
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val spacer = android.view.View(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                0,
+                0,
+                1.0f
+            )
+        }
+
+        val cancelButton = android.widget.Button(this).apply {
+            text = "Cancel"
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        buttonLayout.addView(confirmButton)
+        buttonLayout.addView(spacer)
+        buttonLayout.addView(cancelButton)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Delete Task")
+            .setMessage("Are you sure you want to delete this task?")
+            .setView(buttonLayout)
+            .create()
+
+        confirmButton.setOnClickListener {
+            lifecycleScope.launch {
+                val task = viewModel.getTaskById(taskId)
+                if (task != null) {
+                    AlarmScheduler.cancelTaskNotification(this@EditTaskActivity, taskId)
+                    viewModel.deleteTask(task)
+                    finish()
+                }
+            }
+            dialog.dismiss()
+        }
+
+        cancelButton.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+    }
+}

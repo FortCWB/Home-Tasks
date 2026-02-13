@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Home Task Reminder</string>
+    <string name="add_task">Add Task</string>
+    <string name="add_new_task">Add New Task</string>
+    <string name="edit_task">Edit Task</string>
+    <string name="task_title">Task Title</string>
+    <string name="task_description">Description (optional)</string>
+    <string name="start_date">Start Date</string>
+    <string name="select_date">Select Date</string>
+    <string name="notification_time">Notification Time</string>
+    <string name="make_recurring">Make this a recurring task</string>
+    <string name="frequency">How often?</string>
+    <string name="frequency_unit">Unit</string>
+    <string name="indefinite">Run indefinitely</string>
+    <string name="end_date">End Date</string>
+    <string name="select_end_date">Select End Date</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="complete">Complete</string>
+    <string name="snooze_15min">Snooze 15min</string>
+    <string name="no_end_date">No end date</string>
+    <string name="action_clear_completed">Clear Completed</string>
+</resources>

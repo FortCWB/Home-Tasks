@@ -1,0 +1,169 @@
+package com.example.hometaskreminder
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.hometaskreminder.data.Task
+import com.example.hometaskreminder.ui.AddTaskActivity
+import com.example.hometaskreminder.ui.TaskAdapter
+import com.example.hometaskreminder.utils.AlarmScheduler
+import com.example.hometaskreminder.utils.NotificationUtils
+import com.example.hometaskreminder.viewmodel.TaskViewModel
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+    private val viewModel: TaskViewModel by viewModels()
+    private lateinit var taskAdapter: TaskAdapter
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var fab: FloatingActionButton
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            // Permission granted
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        NotificationUtils.createNotificationChannel(this)
+        requestNotificationPermission()
+
+        recyclerView = findViewById(R.id.recyclerView)
+        fab = findViewById(R.id.fab)
+
+        taskAdapter = TaskAdapter(
+            onTaskClick = { task -> editTask(task) },
+            onTaskDelete = { task -> deleteTask(task) },
+            onTaskComplete = { task -> completeTask(task) }
+        )
+
+        recyclerView.apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = taskAdapter
+        }
+
+        fab.setOnClickListener {
+            startActivity(Intent(this, AddTaskActivity::class.java))
+        }
+
+        lifecycleScope.launch {
+            viewModel.allTasks.collect { tasks ->
+                taskAdapter.submitList(tasks)
+            }
+        }
+    }
+
+    private fun editTask(task: Task) {
+        val intent = Intent(this, com.example.hometaskreminder.ui.EditTaskActivity::class.java)
+        intent.putExtra("TASK_ID", task.id)
+        startActivity(intent)
+    }
+
+    private fun deleteTask(task: Task) {
+        val buttonLayout = android.widget.LinearLayout(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            setPadding(16, 8, 16, 8)
+        }
+
+        val confirmButton = android.widget.Button(this).apply {
+            text = "Confirm"
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val spacer = android.view.View(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                0,
+                0,
+                1.0f
+            )
+        }
+
+        val cancelButton = android.widget.Button(this).apply {
+            text = "Cancel"
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        buttonLayout.addView(confirmButton)
+        buttonLayout.addView(spacer)
+        buttonLayout.addView(cancelButton)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Delete Task")
+            .setMessage("Are you sure you want to delete this task?")
+            .setView(buttonLayout)
+            .create()
+
+        confirmButton.setOnClickListener {
+            // Cancel alarm when deleting task
+            AlarmScheduler.cancelTaskNotification(this, task.id)
+            viewModel.deleteTask(task)
+            dialog.dismiss()
+        }
+
+        cancelButton.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+    }
+
+    private fun completeTask(task: Task) {
+        // Cancel alarm when task is completed
+        AlarmScheduler.cancelTaskNotification(this, task.id)
+        viewModel.completeTask(task.id)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_clear_completed -> {
+                // Will implement clearing completed tasks
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+}
