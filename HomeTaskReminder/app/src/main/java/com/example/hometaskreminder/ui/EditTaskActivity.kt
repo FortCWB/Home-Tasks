@@ -22,6 +22,7 @@ import com.example.hometaskreminder.utils.DateTimeUtils
 import com.example.hometaskreminder.viewmodel.TaskViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.util.Locale
 
 class EditTaskActivity : AppCompatActivity() {
     private val viewModel: TaskViewModel by viewModels()
@@ -182,19 +183,25 @@ class EditTaskActivity : AppCompatActivity() {
     }
 
     private fun saveTask() {
-        val title = titleEditText.text.toString().trim()
-        val description = descriptionEditText.text.toString().trim()
+        var title = titleEditText.text.toString().trim()
+        var description = descriptionEditText.text.toString().trim()
 
         if (title.isEmpty()) {
             titleEditText.error = "Task title is required"
             return
         }
 
+        // Capitalize first letter
+        title = title.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+        if (description.isNotEmpty()) {
+            description = description.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+        }
+
         val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1
         val frequencyUnit = frequencyUnitSpinner.selectedItem?.toString() ?: "DAYS"
         val endDate = if (isRecurring && !indefiniteCheckBox.isChecked) selectedEndDate else null
 
-        // Get the original task to preserve completion status and last execution time
+        // Get the original task to preserve last execution time but reset other state
         lifecycleScope.launch {
             val originalTask = viewModel.getTaskById(taskId)
             
@@ -208,10 +215,10 @@ class EditTaskActivity : AppCompatActivity() {
                 recurringFrequency = frequency,
                 recurringUnit = frequencyUnit,
                 recurringEndDate = endDate,
-                isCompleted = originalTask?.isCompleted ?: false,
-                lastExecutedAt = originalTask?.lastExecutedAt ?: 0,
-                lastNotified = originalTask?.lastNotified ?: 0,
-                snoozeUntil = originalTask?.snoozeUntil ?: 0,
+                isCompleted = false, // Reset completion status on edit
+                lastExecutedAt = originalTask?.lastExecutedAt ?: 0, // Preserve executed at
+                lastNotified = 0, // Reset notification status
+                snoozeUntil = 0, // Reset snooze status
                 createdAt = originalTask?.createdAt ?: System.currentTimeMillis()
             )
 

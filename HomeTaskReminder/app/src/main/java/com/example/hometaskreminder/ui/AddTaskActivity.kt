@@ -18,6 +18,7 @@ import com.example.hometaskreminder.utils.DateTimeUtils
 import com.example.hometaskreminder.viewmodel.TaskViewModel
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Locale
 
 class AddTaskActivity : AppCompatActivity() {
     private val viewModel: TaskViewModel by viewModels()
@@ -128,12 +129,18 @@ class AddTaskActivity : AppCompatActivity() {
     }
 
     private fun saveTask() {
-        val title = titleEditText.text.toString().trim()
-        val description = descriptionEditText.text.toString().trim()
+        var title = titleEditText.text.toString().trim()
+        var description = descriptionEditText.text.toString().trim()
 
         if (title.isEmpty()) {
             titleEditText.error = "Task title is required"
             return
+        }
+
+        // Capitalize first letter
+        title = title.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+        if (description.isNotEmpty()) {
+            description = description.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
         }
 
         val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1

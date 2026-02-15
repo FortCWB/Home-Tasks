@@ -57,12 +57,12 @@ class TaskAdapter(
                 // Show last execution time if available for recurring tasks
                 if (task.lastExecutedAt > 0) {
                     lastExecutedTextView.text = "Last executed: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
-                    lastExecutedTextView.visibility = View.VISIBLE
                 } else {
-                    lastExecutedTextView.visibility = View.GONE
+                    lastExecutedTextView.text = "Last executed: Not run yet"
                 }
+                lastExecutedTextView.visibility = View.VISIBLE
 
-                recurringTextView.text = "Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
+                recurringTextView.text = "Recurring: Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
                 recurringTextView.visibility = View.VISIBLE
             } else {
                 // Show completion time for non-recurring tasks if completed
@@ -73,7 +73,8 @@ class TaskAdapter(
                     lastExecutedTextView.visibility = View.GONE
                 }
 
-                recurringTextView.visibility = View.GONE
+                recurringTextView.text = "Recurring: One-time task"
+                recurringTextView.visibility = View.VISIBLE
             }
 
             itemView.setOnClickListener {
