@@ -10,7 +10,7 @@
     <string name="select_date">Select Date</string>
     <string name="notification_time">Notification Time</string>
     <string name="make_recurring">Make this a recurring task</string>
-    <string name="frequency">How often?</string>
+    <string name="frequency">Recurring: Every X days</string>
     <string name="frequency_unit">Unit</string>
     <string name="indefinite">Run indefinitely</string>
     <string name="end_date">End Date</string>
@@ -22,4 +22,5 @@
     <string name="snooze_15min">Snooze 15min</string>
     <string name="no_end_date">No end date</string>
     <string name="action_clear_completed">Clear Completed</string>
+    <string name="recurring_one_time">Recurring: one-time task</string>
 </resources>
