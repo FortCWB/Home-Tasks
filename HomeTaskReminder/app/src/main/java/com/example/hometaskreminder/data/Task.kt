@@ -19,5 +19,6 @@ data class Task(
     val isCompleted: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val lastNotified: Long = 0,
-    val snoozeUntil: Long = 0
+    val snoozeUntil: Long = 0,
+    val lastExecutedAt: Long = 0 // timestamp of last execution for recurring tasks
 )

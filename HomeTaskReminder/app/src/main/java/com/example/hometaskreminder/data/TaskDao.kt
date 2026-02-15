@@ -38,4 +38,7 @@ interface TaskDao {
 
     @Query("UPDATE tasks SET lastNotified = :notifiedTime WHERE id = :id")
     suspend fun updateLastNotified(id: Long, notifiedTime: Long)
+
+    @Query("UPDATE tasks SET lastExecutedAt = :executedTime WHERE id = :id")
+    suspend fun updateLastExecutedAt(id: Long, executedTime: Long)
 }

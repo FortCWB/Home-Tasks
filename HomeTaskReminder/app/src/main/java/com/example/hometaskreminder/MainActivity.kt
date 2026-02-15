@@ -135,9 +135,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun completeTask(task: Task) {
-        // Cancel alarm when task is completed
-        AlarmScheduler.cancelTaskNotification(this, task.id)
-        viewModel.completeTask(task.id)
+        if (task.isRecurring) {
+            // Show confirmation dialog for recurring task execution
+            val buttonLayout = android.widget.LinearLayout(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                setPadding(16, 8, 16, 8)
+            }
+
+            val confirmButton = android.widget.Button(this).apply {
+                text = "Confirm"
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+
+            val spacer = android.view.View(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    0,
+                    0,
+                    1.0f
+                )
+            }
+
+            val cancelButton = android.widget.Button(this).apply {
+                text = "Cancel"
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+
+            buttonLayout.addView(confirmButton)
+            buttonLayout.addView(spacer)
+            buttonLayout.addView(cancelButton)
+
+            val dialog = AlertDialog.Builder(this)
+                .setTitle("Complete Task")
+                .setMessage("Mark this task as executed?")
+                .setView(buttonLayout)
+                .create()
+
+            confirmButton.setOnClickListener {
+                // Update last executed time for recurring task
+                viewModel.executeRecurringTask(task.id)
+                dialog.dismiss()
+            }
+
+            cancelButton.setOnClickListener {
+                dialog.dismiss()
+            }
+
+            dialog.show()
+        } else {
+            // Cancel alarm when task is completed
+            AlarmScheduler.cancelTaskNotification(this, task.id)
+            viewModel.completeTask(task.id)
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {

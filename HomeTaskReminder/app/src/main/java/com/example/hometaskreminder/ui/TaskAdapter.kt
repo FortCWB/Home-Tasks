@@ -38,6 +38,7 @@ class TaskAdapter(
         private val titleTextView: TextView = itemView.findViewById(R.id.taskTitle)
         private val descriptionTextView: TextView = itemView.findViewById(R.id.taskDescription)
         private val dateTextView: TextView = itemView.findViewById(R.id.taskDate)
+        private val lastExecutedTextView: TextView = itemView.findViewById(R.id.taskLastExecuted)
         private val recurringTextView: TextView = itemView.findViewById(R.id.taskRecurring)
         private val editButton: ImageButton = itemView.findViewById(R.id.editButton)
         private val deleteButton: ImageButton = itemView.findViewById(R.id.deleteButton)
@@ -53,9 +54,18 @@ class TaskAdapter(
             dateTextView.text = DateTimeUtils.formatDate(task.dueDate)
 
             if (task.isRecurring) {
+                // Show last execution time if available
+                if (task.lastExecutedAt > 0) {
+                    lastExecutedTextView.text = "Last: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
+                    lastExecutedTextView.visibility = View.VISIBLE
+                } else {
+                    lastExecutedTextView.visibility = View.GONE
+                }
+
                 recurringTextView.text = "Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
                 recurringTextView.visibility = View.VISIBLE
             } else {
+                lastExecutedTextView.visibility = View.GONE
                 recurringTextView.visibility = View.GONE
             }
 
@@ -75,9 +85,17 @@ class TaskAdapter(
                 onTaskComplete(task)
             }
 
-            completeButton.isEnabled = !task.isCompleted
-            completeButton.text = if (task.isCompleted) "Completed" else "Complete"
-            completeButton.alpha = if (task.isCompleted) 0.5f else 1.0f
+            // For recurring tasks, button is always enabled
+            // For non-recurring tasks, disable if completed
+            if (task.isRecurring) {
+                completeButton.isEnabled = true
+                completeButton.text = "Complete Now"
+                completeButton.alpha = 1.0f
+            } else {
+                completeButton.isEnabled = !task.isCompleted
+                completeButton.text = if (task.isCompleted) "Completed" else "Complete"
+                completeButton.alpha = if (task.isCompleted) 0.5f else 1.0f
+            }
         }
     }
 

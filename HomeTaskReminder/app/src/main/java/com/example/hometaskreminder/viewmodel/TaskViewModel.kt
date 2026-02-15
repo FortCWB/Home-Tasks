@@ -43,4 +43,8 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     fun snoozeTask(id: Long, snoozeTime: Long) = viewModelScope.launch {
         repository.snoozeTask(id, snoozeTime)
     }
+
+    fun executeRecurringTask(id: Long) = viewModelScope.launch {
+        repository.updateLastExecutedAt(id, System.currentTimeMillis())
+    }
 }
