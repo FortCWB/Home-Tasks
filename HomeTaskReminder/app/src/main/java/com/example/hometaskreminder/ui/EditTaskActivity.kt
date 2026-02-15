@@ -38,6 +38,7 @@ class EditTaskActivity : AppCompatActivity() {
     private lateinit var recurringOptionsContainer: LinearLayout
     private lateinit var saveButton: Button
     private lateinit var deleteButton: Button
+    private lateinit var cancelButton: Button
 
     private var taskId: Long = -1
     private var selectedDate: Long = System.currentTimeMillis()
@@ -64,6 +65,7 @@ class EditTaskActivity : AppCompatActivity() {
         recurringOptionsContainer = findViewById(R.id.recurringOptionsContainer)
         saveButton = findViewById(R.id.saveButton)
         deleteButton = findViewById(R.id.deleteButton)
+        cancelButton = findViewById(R.id.cancelButton)
 
         if (taskId != -1L) {
             lifecycleScope.launch {
@@ -89,6 +91,7 @@ class EditTaskActivity : AppCompatActivity() {
 
         saveButton.setOnClickListener { saveTask() }
         deleteButton.setOnClickListener { deleteTask() }
+        cancelButton.setOnClickListener { finish() }
     }
 
     private suspend fun loadTask() {

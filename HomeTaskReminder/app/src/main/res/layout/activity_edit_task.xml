@@ -60,7 +60,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="@string/select_date"
-            android:textColor="@color/white"
+            android:textColor="@color/on_primary"
             android:backgroundTint="@color/primary"
             android:layout_marginBottom="12dp"
             style="@style/Widget.MaterialComponents.Button" />
@@ -78,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="09:00"
-            android:textColor="@color/white"
+            android:textColor="@color/on_primary"
             android:backgroundTint="@color/primary"
             android:layout_marginBottom="16dp"
             style="@style/Widget.MaterialComponents.Button" />
@@ -160,7 +160,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:text="@string/select_end_date"
-                    android:textColor="@color/white"
+                    android:textColor="@color/on_primary"
                     android:backgroundTint="@color/primary_light"
                     style="@style/Widget.MaterialComponents.Button" />
 
@@ -172,7 +172,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:spacing="8dp">
+            android:layout_marginBottom="12dp">
 
             <Button
                 android:id="@+id/saveButton"
@@ -180,10 +180,11 @@
                 android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="@string/save"
-                android:textColor="@color/white"
+                android:textColor="@color/on_primary"
                 android:backgroundTint="@color/primary"
                 android:textSize="16sp"
                 android:textStyle="bold"
+                android:layout_marginEnd="8dp"
                 style="@style/Widget.MaterialComponents.Button" />
 
             <Button
@@ -199,6 +200,21 @@
                 style="@style/Widget.MaterialComponents.Button" />
 
         </LinearLayout>
+
+        <!-- Vertical spacing to push the cancel button further down -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <Button
+            android:id="@+id/cancelButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Cancel"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/error"
+            android:textSize="16sp"
+            style="@style/Widget.MaterialComponents.Button" />
 
     </LinearLayout>
 
