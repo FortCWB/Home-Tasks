@@ -33,6 +33,7 @@ class AddTaskActivity : AppCompatActivity() {
     private lateinit var indefiniteCheckBox: CheckBox
     private lateinit var recurringOptionsContainer: LinearLayout
     private lateinit var saveButton: Button
+    private lateinit var cancelButton: Button
 
     private var selectedDate: Long = System.currentTimeMillis()
     private var notificationTime: Int = 540 // minutes since midnight, default 9:00 AM
@@ -55,6 +56,7 @@ class AddTaskActivity : AppCompatActivity() {
         indefiniteCheckBox = findViewById(R.id.indefiniteCheckBox)
         recurringOptionsContainer = findViewById(R.id.recurringOptionsContainer)
         saveButton = findViewById(R.id.saveButton)
+        cancelButton = findViewById(R.id.cancelButton)
 
         updateDateButtonText()
         updateTimeButtonText()
@@ -74,6 +76,7 @@ class AddTaskActivity : AppCompatActivity() {
         }
 
         saveButton.setOnClickListener { saveTask() }
+        cancelButton.setOnClickListener { finish() }
     }
 
     private fun showDatePicker(isStartDate: Boolean) {
