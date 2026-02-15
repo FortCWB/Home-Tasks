@@ -104,6 +104,12 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                 return@launch
                             }
                             
+                            // Verify the task due date is not in the past before showing notification
+                            if (com.example.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+                                Log.d("TaskNotificationReceiver", "Task $taskId due date is in the past, not showing notification")
+                                return@launch
+                            }
+                            
                             NotificationUtils.showNotification(
                                 context,
                                 task.id,
