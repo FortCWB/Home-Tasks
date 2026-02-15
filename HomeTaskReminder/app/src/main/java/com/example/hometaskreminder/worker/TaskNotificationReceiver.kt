@@ -55,8 +55,19 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                     
                     CoroutineScope(Dispatchers.IO).launch {
                         val database = TaskDatabase.getDatabase(it)
-                        database.taskDao().completeTask(taskId)
-                        Log.d("TaskNotificationReceiver", "Task $taskId marked as completed")
+                        val task = database.taskDao().getTaskById(taskId)
+                        
+                        if (task != null) {
+                            if (task.isRecurring) {
+                                // For recurring tasks, update last executed time
+                                database.taskDao().updateLastExecutedAt(taskId, System.currentTimeMillis())
+                                Log.d("TaskNotificationReceiver", "Task $taskId marked as executed (recurring)")
+                            } else {
+                                // For non-recurring tasks, mark as complete
+                                database.taskDao().completeTask(taskId)
+                                Log.d("TaskNotificationReceiver", "Task $taskId marked as completed")
+                            }
+                        }
                     }
                 }
             }
