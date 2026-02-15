@@ -44,6 +44,12 @@ class TaskCheckWorker(
                     ZoneId.systemDefault()
                 ).toLocalDate()
 
+                // Skip if the task's due date is in the past (only notify on or after the due date)
+                if (taskLocalDate < currentLocalDate) {
+                    Log.d("TaskCheckWorker", "Task ${task.id} due date is in the past, skipping")
+                    continue
+                }
+
                 // Check if due date has passed and it's time to notify
                 if (taskLocalDate <= currentLocalDate) {
                     // If it's today, check if the notification time has passed
