@@ -30,7 +30,7 @@ class TaskRepository(private val taskDao: TaskDao) {
     }
 
     suspend fun completeTask(id: Long) {
-        taskDao.completeTask(id)
+        taskDao.completeTask(id, System.currentTimeMillis())
     }
 
     suspend fun snoozeTask(id: Long, snoozeTime: Long) {
