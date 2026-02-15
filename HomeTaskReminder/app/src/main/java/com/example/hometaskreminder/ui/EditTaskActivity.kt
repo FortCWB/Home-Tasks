@@ -194,26 +194,36 @@ class EditTaskActivity : AppCompatActivity() {
         val frequencyUnit = frequencyUnitSpinner.selectedItem?.toString() ?: "DAYS"
         val endDate = if (isRecurring && !indefiniteCheckBox.isChecked) selectedEndDate else null
 
-        val task = Task(
-            id = taskId,
-            title = title,
-            description = description,
-            dueDate = selectedDate,
-            notificationTime = notificationTime,
-            isRecurring = isRecurring,
-            recurringFrequency = frequency,
-            recurringUnit = frequencyUnit,
-            recurringEndDate = endDate
-        )
+        // Get the original task to preserve completion status and last execution time
+        lifecycleScope.launch {
+            val originalTask = viewModel.getTaskById(taskId)
+            
+            val task = Task(
+                id = taskId,
+                title = title,
+                description = description,
+                dueDate = selectedDate,
+                notificationTime = notificationTime,
+                isRecurring = isRecurring,
+                recurringFrequency = frequency,
+                recurringUnit = frequencyUnit,
+                recurringEndDate = endDate,
+                isCompleted = originalTask?.isCompleted ?: false,
+                lastExecutedAt = originalTask?.lastExecutedAt ?: 0,
+                lastNotified = originalTask?.lastNotified ?: 0,
+                snoozeUntil = originalTask?.snoozeUntil ?: 0,
+                createdAt = originalTask?.createdAt ?: System.currentTimeMillis()
+            )
 
-        // Cancel old alarm and schedule new one only if date/time is in the future
-        AlarmScheduler.cancelTaskNotification(this, taskId)
-        if (!DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
-            AlarmScheduler.scheduleTaskNotification(this, task)
+            // Cancel old alarm and schedule new one only if date/time is in the future
+            AlarmScheduler.cancelTaskNotification(this@EditTaskActivity, taskId)
+            if (!DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+                AlarmScheduler.scheduleTaskNotification(this@EditTaskActivity, task)
+            }
+
+            viewModel.updateTask(task)
+            finish()
         }
-
-        viewModel.updateTask(task)
-        finish()
     }
 
     private fun deleteTask() {

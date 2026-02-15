@@ -30,8 +30,8 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE dueDate <= :dueTime AND snoozeUntil <= :currentTime AND isCompleted = 0")
     suspend fun getTasksToNotify(dueTime: Long, currentTime: Long): List<Task>
 
-    @Query("UPDATE tasks SET isCompleted = 1 WHERE id = :id")
-    suspend fun completeTask(id: Long)
+    @Query("UPDATE tasks SET isCompleted = 1, lastExecutedAt = :currentTime WHERE id = :id")
+    suspend fun completeTask(id: Long, currentTime: Long = System.currentTimeMillis())
 
     @Query("UPDATE tasks SET snoozeUntil = :snoozeTime WHERE id = :id")
     suspend fun snoozeTask(id: Long, snoozeTime: Long)
