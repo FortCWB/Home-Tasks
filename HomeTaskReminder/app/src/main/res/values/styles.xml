@@ -3,32 +3,33 @@
     <!-- FAB Style -->
     <style name="FloatingActionButton" parent="Widget.MaterialComponents.FloatingActionButton">
         <item name="backgroundTint">@color/primary</item>
-        <item name="tint">@color/white</item>
+        <item name="tint">@color/on_primary</item>
     </style>
 
     <!-- Button Styles -->
     <style name="PrimaryButton" parent="Widget.MaterialComponents.Button">
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/on_primary</item>
         <item name="backgroundTint">@color/primary</item>
         <item name="android:textSize">14sp</item>
     </style>
 
     <style name="SecondaryButton" parent="Widget.MaterialComponents.Button">
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/on_primary</item>
         <item name="backgroundTint">@color/primary_light</item>
         <item name="android:textSize">14sp</item>
     </style>
 
     <!-- EditText Styles -->
-    <style name="EditTextInput" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
-        <item name="boxBackgroundColor">@color/white</item>
-        <item name="boxStrokeColor">@color/primary_light</item>
+    <style name="EditTextInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/primary</item>
+        <item name="hintTextColor">@color/primary</item>
     </style>
 
     <!-- Toolbar Style -->
     <style name="ToolbarStyle" parent="Widget.AppCompat.Toolbar">
         <item name="android:background">@color/primary</item>
         <item name="android:elevation">4dp</item>
+        <item name="titleTextColor">@color/on_primary</item>
     </style>
 
 </resources>
