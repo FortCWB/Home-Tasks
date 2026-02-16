@@ -1,14 +1,14 @@
-package com.example.hometaskreminder
+package io.hometaskreminder
 
 import android.app.Application
 import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.example.hometaskreminder.data.TaskDatabase
-import com.example.hometaskreminder.utils.AlarmScheduler
-import com.example.hometaskreminder.utils.NotificationUtils
-import com.example.hometaskreminder.worker.TaskCheckWorker
+import io.hometaskreminder.data.TaskDatabase
+import io.hometaskreminder.utils.AlarmScheduler
+import io.hometaskreminder.utils.NotificationUtils
+import io.hometaskreminder.worker.TaskCheckWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,7 +55,7 @@ class TaskReminderApp : Application() {
                 allTasks.collect { tasks ->
                     Log.d("TaskReminderApp", "Found ${tasks.size} tasks, rescheduling alarms")
                     tasks.forEach { task ->
-                        if (!task.isCompleted && !com.example.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+                        if (!task.isCompleted && !io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
                             AlarmScheduler.scheduleTaskNotification(this@TaskReminderApp, task)
                         }
                     }

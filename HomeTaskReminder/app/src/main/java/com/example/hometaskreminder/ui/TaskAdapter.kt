@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.ui
+package io.hometaskreminder.ui
 
 import android.view.LayoutInflater
 import android.view.View
@@ -9,9 +9,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.hometaskreminder.R
-import com.example.hometaskreminder.data.Task
-import com.example.hometaskreminder.utils.DateTimeUtils
+import io.hometaskreminder.R
+import io.hometaskreminder.data.Task
+import io.hometaskreminder.utils.DateTimeUtils
 
 class TaskAdapter(
     private val onTaskClick: (Task) -> Unit,

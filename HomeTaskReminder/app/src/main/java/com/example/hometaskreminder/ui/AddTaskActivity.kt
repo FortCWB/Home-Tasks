@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.ui
+package io.hometaskreminder.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -11,11 +11,11 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.example.hometaskreminder.R
-import com.example.hometaskreminder.data.Task
-import com.example.hometaskreminder.utils.AlarmScheduler
-import com.example.hometaskreminder.utils.DateTimeUtils
-import com.example.hometaskreminder.viewmodel.TaskViewModel
+import io.hometaskreminder.R
+import io.hometaskreminder.data.Task
+import io.hometaskreminder.utils.AlarmScheduler
+import io.hometaskreminder.utils.DateTimeUtils
+import io.hometaskreminder.viewmodel.TaskViewModel
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale

@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 import java.time.Instant
 import java.time.LocalDate
@@ -33,12 +33,12 @@ object RecurringTaskUtils {
         )
     }
 
-    fun isDueForNotification(task: com.example.hometaskreminder.data.Task): Boolean {
+    fun isDueForNotification(task: io.hometaskreminder.data.Task): Boolean {
         val now = System.currentTimeMillis()
         return task.dueDate <= now && task.snoozeUntil <= now && !task.isCompleted
     }
 
-    fun getNextOccurrenceDate(task: com.example.hometaskreminder.data.Task): Long? {
+    fun getNextOccurrenceDate(task: io.hometaskreminder.data.Task): Long? {
         if (!task.isRecurring) return null
         return calculateNextDueDate(task.dueDate, task.recurringFrequency, task.recurringUnit, task.recurringEndDate)
     }

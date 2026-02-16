@@ -1,12 +1,12 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.example.hometaskreminder.data.Task
-import com.example.hometaskreminder.worker.TaskNotificationReceiver
+import io.hometaskreminder.data.Task
+import io.hometaskreminder.worker.TaskNotificationReceiver
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -35,7 +35,7 @@ object AlarmScheduler {
             .toEpochMilli()
 
         val intent = Intent(context, TaskNotificationReceiver::class.java).apply {
-            action = "com.example.hometaskreminder.NOTIFY_TASK"
+            action = "io.hometaskreminder.NOTIFY_TASK"
             putExtra("TASK_ID", task.id)
         }
 
@@ -72,7 +72,7 @@ object AlarmScheduler {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
         val intent = Intent(context, TaskNotificationReceiver::class.java).apply {
-            action = "com.example.hometaskreminder.NOTIFY_TASK"
+            action = "io.hometaskreminder.NOTIFY_TASK"
             putExtra("TASK_ID", taskId)
         }
 
@@ -95,7 +95,7 @@ object AlarmScheduler {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
         val intent = Intent(context, TaskNotificationReceiver::class.java).apply {
-            action = "com.example.hometaskreminder.NOTIFY_TASK"
+            action = "io.hometaskreminder.NOTIFY_TASK"
             putExtra("TASK_ID", taskId)
         }
 

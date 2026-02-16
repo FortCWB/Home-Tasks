@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.data
+package io.hometaskreminder.data
 
 import androidx.room.Dao
 import androidx.room.Delete

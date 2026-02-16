@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 import org.junit.Test
 import org.junit.Assert.*

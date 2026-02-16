@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.worker
+package io.hometaskreminder.worker
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -7,9 +7,9 @@ import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.example.hometaskreminder.data.TaskDatabase
-import com.example.hometaskreminder.utils.AlarmScheduler
-import com.example.hometaskreminder.utils.NotificationUtils
+import io.hometaskreminder.data.TaskDatabase
+import io.hometaskreminder.utils.AlarmScheduler
+import io.hometaskreminder.utils.NotificationUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -20,7 +20,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         Log.d("TaskNotificationReceiver", "Received intent: ${intent?.action}")
         
         // Handle snooze action from notification
-        if (intent?.action == "com.example.hometaskreminder.SNOOZE_TASK") {
+        if (intent?.action == "io.hometaskreminder.SNOOZE_TASK") {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0) {
                 context?.let {
@@ -44,7 +44,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
 
         // Handle complete action from notification
-        if (intent?.action == "com.example.hometaskreminder.COMPLETE_TASK") {
+        if (intent?.action == "io.hometaskreminder.COMPLETE_TASK") {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0) {
                 context?.let {
@@ -75,7 +75,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
 
         // Handle cancel action from notification
-        if (intent?.action == "com.example.hometaskreminder.CANCEL_TASK") {
+        if (intent?.action == "io.hometaskreminder.CANCEL_TASK") {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0) {
                 context?.let {
@@ -89,7 +89,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
 
         // Handle alarm-based notification
-        if (intent?.action == "com.example.hometaskreminder.NOTIFY_TASK") {
+        if (intent?.action == "io.hometaskreminder.NOTIFY_TASK") {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0 && context != null) {
                 CoroutineScope(Dispatchers.IO).launch {
@@ -105,7 +105,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                             }
                             
                             // Verify the task due date is not in the past before showing notification
-                            if (com.example.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+                            if (io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
                                 Log.d("TaskNotificationReceiver", "Task $taskId due date is in the past, not showing notification")
                                 return@launch
                             }

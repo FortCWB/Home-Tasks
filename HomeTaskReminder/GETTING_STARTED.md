@@ -115,7 +115,7 @@
 ### Step 11: Database Inspection
 - [ ] Click View → Tool Windows → App Inspection
 - [ ] Select Device Tile
-- [ ] Select App: com.example.hometaskreminder
+- [ ] Select App: io.hometaskreminder
 - [ ] Explore Database
 - [ ] View "tasks" table
 - [ ] Verify data in real-time

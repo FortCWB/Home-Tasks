@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,16 +9,16 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
-import com.example.hometaskreminder.MainActivity
-import com.example.hometaskreminder.R
-import com.example.hometaskreminder.worker.TaskNotificationReceiver
+import io.hometaskreminder.MainActivity
+import io.hometaskreminder.R
+import io.hometaskreminder.worker.TaskNotificationReceiver
 
 object NotificationUtils {
     private const val CHANNEL_ID = "task_reminder"
     private const val CHANNEL_NAME = "Task Reminders"
-    private const val SNOOZE_ACTION = "com.example.hometaskreminder.SNOOZE_TASK"
-    private const val COMPLETE_ACTION = "com.example.hometaskreminder.COMPLETE_TASK"
-    private const val CANCEL_ACTION = "com.example.hometaskreminder.CANCEL_TASK"
+    private const val SNOOZE_ACTION = "io.hometaskreminder.SNOOZE_TASK"
+    private const val COMPLETE_ACTION = "io.hometaskreminder.COMPLETE_TASK"
+    private const val CANCEL_ACTION = "io.hometaskreminder.CANCEL_TASK"
     private const val TAG = "NotificationUtils"
 
     fun createNotificationChannel(context: Context) {

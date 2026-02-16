@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 import java.time.Instant
 import java.time.LocalDate

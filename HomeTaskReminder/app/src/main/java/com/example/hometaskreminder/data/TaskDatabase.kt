@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.data
+package io.hometaskreminder.data
 
 import android.content.Context
 import androidx.room.Database

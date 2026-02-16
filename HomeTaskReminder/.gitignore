@@ -1,29 +1,136 @@
-# Gradle files
+# ============================================================================
+# Gradle and Build System
+# ============================================================================
 .gradle/
 build/
 *.apk
 *.ap_
+*.aab
+*.aar
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
 
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Android Studio files
+# ============================================================================
+# Android Studio / IntelliJ IDEA
+# ============================================================================
 .idea/
-.classpath
-.project
-.settings
 *.iml
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Build artifacts
+*.iws
+*.ipr
+*.iax
+*.idsettings
+.iml.swp
 out/
-bin/
 
-# Misc
+# ============================================================================
+# Local Configuration Files
+# ============================================================================
+local.properties
+local*.properties
+!local.properties.example
+
+# ============================================================================
+# IDE Specific Files
+# ============================================================================
+.vscode/
 *.swp
 *.swo
 *~
 .DS_Store
+Thumbs.db
+.project
+.classpath
+.settings/
+.c9/
+*.launch
+.factorypath
+*.sublime-project
+*.sublime-workspace
+
+# ============================================================================
+# Build Artifacts and Generated Files
+# ============================================================================
+bin/
+gen/
+GeneratedFiles/
+.apt_generated/
+.apt_generated_tests/
+build/
+dist/
+out/
+
+# ============================================================================
+# Android Specific
+# ============================================================================
+proguard/
+proguard-rules.pro.bak
+*.dex
+classes/
+*.class
+
+# ============================================================================
+# Test Coverage and Reports
+# ============================================================================
+coverage/
+*.gcda
+*.gcno
+.coverage
+.coverage.*
+reports/
+**/test-results/
+lint-results.xml
+lint-results-*.xml
+testSummary.xml
+
+# ============================================================================
+# Kotlin/Java Specific
+# ============================================================================
+.kotlin/
+*.kotlin_module
+*.kotlinc.log
+*.ser
+
+# ============================================================================
+# Environment and Configuration
+# ============================================================================
+.env
+.env.local
+.env.*.local
+*.properties.bak
+configuration.properties
+
+# ============================================================================
+# OS Specific Files
+# ============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ============================================================================
+# Android Emulator
+# ============================================================================
+.android/
+debug.log
+
+# ============================================================================
+# Firebase
+# ============================================================================
+google-services.json
+/google-services.json
+
+# ============================================================================
+# Miscellaneous
+# ============================================================================
+*.orig
+*.rej
+*.patch
+.backup/
+backup/

@@ -1,7 +1,7 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 import android.util.Log
-import com.example.hometaskreminder.data.Task
+import io.hometaskreminder.data.Task
 import java.time.LocalDateTime
 import java.time.ZoneId
 
