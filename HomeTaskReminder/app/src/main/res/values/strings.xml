@@ -10,7 +10,7 @@
     <string name="select_date">Select Date</string>
     <string name="notification_time">Notification Time</string>
     <string name="make_recurring">Make this a recurring task</string>
-    <string name="frequency">Recurring: Every X days</string>
+    <string name="frequency">Frequency</string>
     <string name="frequency_unit">Unit</string>
     <string name="indefinite">Run indefinitely</string>
     <string name="end_date">End Date</string>

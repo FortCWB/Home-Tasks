@@ -217,7 +217,7 @@ class EditTaskActivity : AppCompatActivity() {
                 recurringEndDate = endDate,
                 isCompleted = false, // Reset completion status on edit
                 lastExecutedAt = originalTask?.lastExecutedAt ?: 0, // Preserve executed at
-                lastNotified = 0, // Reset notification status
+                lastNotified = originalTask?.lastNotified ?: 0, // Preserve notification status to avoid re-triggering for past tasks
                 snoozeUntil = 0, // Reset snooze status
                 createdAt = originalTask?.createdAt ?: System.currentTimeMillis()
             )
