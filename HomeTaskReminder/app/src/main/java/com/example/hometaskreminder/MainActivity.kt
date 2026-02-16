@@ -1,4 +1,4 @@
-package com.example.hometaskreminder
+package io.hometaskreminder
 
 import android.Manifest
 import android.content.Intent
@@ -14,12 +14,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.hometaskreminder.data.Task
-import com.example.hometaskreminder.ui.AddTaskActivity
-import com.example.hometaskreminder.ui.TaskAdapter
-import com.example.hometaskreminder.utils.AlarmScheduler
-import com.example.hometaskreminder.utils.NotificationUtils
-import com.example.hometaskreminder.viewmodel.TaskViewModel
+import io.hometaskreminder.data.Task
+import io.hometaskreminder.ui.AddTaskActivity
+import io.hometaskreminder.ui.TaskAdapter
+import io.hometaskreminder.utils.AlarmScheduler
+import io.hometaskreminder.utils.NotificationUtils
+import io.hometaskreminder.viewmodel.TaskViewModel
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.launch
@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun editTask(task: Task) {
-        val intent = Intent(this, com.example.hometaskreminder.ui.EditTaskActivity::class.java)
+        val intent = Intent(this, io.hometaskreminder.ui.EditTaskActivity::class.java)
         intent.putExtra("TASK_ID", task.id)
         startActivity(intent)
     }

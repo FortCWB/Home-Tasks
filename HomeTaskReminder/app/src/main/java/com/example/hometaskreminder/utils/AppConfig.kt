@@ -1,4 +1,4 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
 /**
  * Configuration constants for the Home Task Reminder application

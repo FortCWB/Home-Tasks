@@ -37,8 +37,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="com.example.hometaskreminder.NOTIFY_TASK" />
-                <action android:name="com.example.hometaskreminder.SNOOZE_TASK" />
+                <action android:name="io.hometaskreminder.NOTIFY_TASK" />
+                <action android:name="io.hometaskreminder.SNOOZE_TASK" />
             </intent-filter>
         </receiver>
 

@@ -1,6 +1,6 @@
-package com.example.hometaskreminder.utils
+package io.hometaskreminder.utils
 
-import com.example.hometaskreminder.data.Task
+import io.hometaskreminder.data.Task
 import org.junit.Test
 import org.junit.Assert.*
 

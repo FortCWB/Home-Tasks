@@ -1,11 +1,11 @@
-package com.example.hometaskreminder.viewmodel
+package io.hometaskreminder.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.hometaskreminder.data.Task
-import com.example.hometaskreminder.data.TaskDatabase
-import com.example.hometaskreminder.data.TaskRepository
+import io.hometaskreminder.data.Task
+import io.hometaskreminder.data.TaskDatabase
+import io.hometaskreminder.data.TaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
