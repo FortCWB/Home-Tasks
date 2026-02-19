@@ -41,4 +41,7 @@ interface TaskDao {
 
     @Query("UPDATE tasks SET lastExecutedAt = :executedTime WHERE id = :id")
     suspend fun updateLastExecutedAt(id: Long, executedTime: Long)
+
+    @Query("UPDATE tasks SET dueDate = :nextDueDate, lastNotified = 0, lastExecutedAt = :executedTime WHERE id = :id")
+    suspend fun updateRecurringTaskNextOccurrence(id: Long, nextDueDate: Long, executedTime: Long)
 }

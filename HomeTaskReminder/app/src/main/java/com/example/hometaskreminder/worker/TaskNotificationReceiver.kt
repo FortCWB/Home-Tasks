@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import io.hometaskreminder.data.TaskDatabase
 import io.hometaskreminder.utils.AlarmScheduler
 import io.hometaskreminder.utils.NotificationUtils
+import io.hometaskreminder.utils.RecurringTaskUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,9 +60,24 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                         
                         if (task != null) {
                             if (task.isRecurring) {
-                                // For recurring tasks, update last executed time
-                                database.taskDao().updateLastExecutedAt(taskId, System.currentTimeMillis())
-                                Log.d("TaskNotificationReceiver", "Task $taskId marked as executed (recurring)")
+                                // For recurring tasks, calculate next occurrence
+                                val currentTime = System.currentTimeMillis()
+                                val nextDueDate = RecurringTaskUtils.calculateNextDueDate(
+                                    task.dueDate,
+                                    task.recurringFrequency,
+                                    task.recurringUnit,
+                                    task.recurringEndDate
+                                )
+                                
+                                if (nextDueDate != null) {
+                                    // Update task with next occurrence and reset lastNotified
+                                    database.taskDao().updateRecurringTaskNextOccurrence(taskId, nextDueDate, currentTime)
+                                    Log.d("TaskNotificationReceiver", "Task $taskId updated with next occurrence: $nextDueDate")
+                                } else {
+                                    // End date reached, just update last executed time
+                                    database.taskDao().updateLastExecutedAt(taskId, currentTime)
+                                    Log.d("TaskNotificationReceiver", "Task $taskId recurring end date reached")
+                                }
                             } else {
                                 // For non-recurring tasks, mark as complete
                                 database.taskDao().completeTask(taskId)
