@@ -40,4 +40,8 @@ class TaskRepository(private val taskDao: TaskDao) {
     suspend fun updateLastExecutedAt(id: Long, executedTime: Long) {
         taskDao.updateLastExecutedAt(id, executedTime)
     }
+
+    suspend fun updateRecurringTaskNextOccurrence(id: Long, nextDueDate: Long, executedTime: Long) {
+        taskDao.updateRecurringTaskNextOccurrence(id, nextDueDate, executedTime)
+    }
 }
