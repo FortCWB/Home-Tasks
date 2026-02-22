@@ -44,19 +44,26 @@ class TaskReminderApp : Application() {
             androidx.work.ExistingPeriodicWorkPolicy.KEEP,
             taskCheckRequest
         )
-        Log.d("TaskReminderApp", "Periodic task checker scheduled")
+        Log.d("TaskReminderApp", "Periodic task checker scheduled (every 15 minutes)")
     }
 
     private fun rescheduleAllAlarms() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                Log.d("TaskReminderApp", "rescheduleAllAlarms: Starting alarm reschedule on app launch")
                 val database = TaskDatabase.getDatabase(this@TaskReminderApp)
                 val allTasks = database.taskDao().getAllTasks()
                 allTasks.collect { tasks ->
-                    Log.d("TaskReminderApp", "Found ${tasks.size} tasks, rescheduling alarms")
+                    Log.d("TaskReminderApp", "Found ${tasks.size} tasks, processing for alarm scheduling")
                     tasks.forEach { task ->
-                        if (!task.isCompleted && !io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
-                            AlarmScheduler.scheduleTaskNotification(this@TaskReminderApp, task)
+                        Log.d("TaskReminderApp", "Task: ${task.id} - ${task.title}, Completed: ${task.isCompleted}, DueDate: ${task.dueDate}")
+                        if (!task.isCompleted) {
+                            val isInPast = io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)
+                            Log.d("TaskReminderApp", "Task ${task.id}: isInPast=$isInPast")
+                            if (!isInPast) {
+                                AlarmScheduler.scheduleTaskNotification(this@TaskReminderApp, task)
+                                Log.d("TaskReminderApp", "✓ Scheduled alarm for task ${task.id}: ${task.title}")
+                            }
                         }
                     }
                 }

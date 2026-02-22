@@ -1,7 +1,9 @@
 package io.hometaskreminder.worker
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
+import androidx.core.app.ActivityCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import io.hometaskreminder.data.TaskDatabase
@@ -29,42 +31,113 @@ class TaskCheckWorker(
             val currentTimeOfDay = currentLocalDateTime.toLocalTime()
             val currentMinutesSinceMidnight = currentTimeOfDay.hour * 60 + currentTimeOfDay.minute
 
+            Log.d("TaskCheckWorker", "=== PERIODIC TASK CHECK ===")
+            Log.d("TaskCheckWorker", "Current DateTime: $currentLocalDateTime")
+            Log.d("TaskCheckWorker", "Current Date: $currentLocalDate")
+            Log.d("TaskCheckWorker", "Current Time: ${String.format("%02d:%02d", currentTimeOfDay.hour, currentTimeOfDay.minute)}")
+
+            // Check permission first
+            val hasNotificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ActivityCompat.checkSelfPermission(
+                    applicationContext,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            } else {
+                true // Pre-Android 13 doesn't need runtime permission
+            }
+
+            if (!hasNotificationPermission) {
+                Log.w("TaskCheckWorker", "⚠ POST_NOTIFICATIONS permission NOT granted")
+            } else {
+                Log.d("TaskCheckWorker", "✓ POST_NOTIFICATIONS permission granted")
+            }
+
             // Get all tasks that haven't been completed
             val allTasks = taskDao.getAllTasks().first()
+            Log.d("TaskCheckWorker", "Total tasks in database: ${allTasks.size}")
 
+            var notificationCount = 0
+            
             for (task in allTasks) {
                 // Skip if task is completed
-                if (task.isCompleted) continue
+                if (task.isCompleted) {
+                    Log.d("TaskCheckWorker", "Task ${task.id} - SKIPPED (completed)")
+                    continue
+                }
 
                 // Skip if snoozed until future time
-                if (task.snoozeUntil > currentTime) continue
+                if (task.snoozeUntil > currentTime) {
+                    Log.d("TaskCheckWorker", "Task ${task.id} - SKIPPED (snoozed)")
+                    continue
+                }
 
                 val taskLocalDate = LocalDateTime.ofInstant(
                     java.time.Instant.ofEpochMilli(task.dueDate),
                     ZoneId.systemDefault()
                 ).toLocalDate()
 
-                // Skip if the task's due date is in the past (only notify on or after the due date)
-                if (taskLocalDate < currentLocalDate) {
-                    Log.d("TaskCheckWorker", "Task ${task.id} due date is in the past, skipping")
+                Log.d("TaskCheckWorker", "Task ${task.id}: ${task.title}, DueDate: $taskLocalDate")
+
+                // Skip if the task's due date is in the future (not yet due)
+                if (taskLocalDate > currentLocalDate) {
+                    Log.d("TaskCheckWorker", "  → Due date in future, skipping")
                     continue
                 }
 
-                // Check if due date has passed and it's time to notify
-                if (taskLocalDate <= currentLocalDate) {
-                    // If it's today, check if the notification time has passed
-                    if (taskLocalDate == currentLocalDate && currentMinutesSinceMidnight < task.notificationTime) {
+                // Skip if the task's due date is way in the past (and already notified)
+                if (taskLocalDate < currentLocalDate) {
+                    // Check if we've already notified for this task
+                    val taskLastNotifiedDate = if (task.lastNotified > 0) {
+                        LocalDateTime.ofInstant(
+                            java.time.Instant.ofEpochMilli(task.lastNotified),
+                            ZoneId.systemDefault()
+                        ).toLocalDate()
+                    } else {
+                        null
+                    }
+                    
+                    if (taskLastNotifiedDate != null && taskLastNotifiedDate >= taskLocalDate) {
+                        Log.d("TaskCheckWorker", "  → Already notified for past due date, skipping")
+                        continue
+                    }
+                }
+
+                // Task is due today, check if notification time has come
+                if (taskLocalDate == currentLocalDate) {
+                    val taskHours = task.notificationTime / 60
+                    val taskMinutes = task.notificationTime % 60
+                    val taskMinutesSinceMidnight = taskHours * 60 + taskMinutes
+                    
+                    Log.d("TaskCheckWorker", "  → Due today at ${String.format("%02d:%02d", taskHours, taskMinutes)}")
+                    
+                    if (currentMinutesSinceMidnight < taskMinutesSinceMidnight) {
+                        Log.d("TaskCheckWorker", "    → Notification time hasn't arrived yet (waiting)")
                         continue // Not time yet today
                     }
 
                     // Check if we've already notified today
-                    val taskLastNotifiedDate = LocalDateTime.ofInstant(
-                        java.time.Instant.ofEpochMilli(task.lastNotified),
-                        ZoneId.systemDefault()
-                    ).toLocalDate()
+                    val taskLastNotifiedDate = if (task.lastNotified > 0) {
+                        LocalDateTime.ofInstant(
+                            java.time.Instant.ofEpochMilli(task.lastNotified),
+                            ZoneId.systemDefault()
+                        ).toLocalDate()
+                    } else {
+                        null
+                    }
 
-                    // Only notify once per due date cycle
-                    if (task.lastNotified == 0L || taskLastNotifiedDate < taskLocalDate) {
+                    if (taskLastNotifiedDate != null && taskLastNotifiedDate >= currentLocalDate) {
+                        Log.d("TaskCheckWorker", "    → Already notified today, skipping")
+                        continue
+                    }
+                    
+                    Log.d("TaskCheckWorker", "    → READY TO NOTIFY")
+                }
+
+                // Time to notify
+                Log.d("TaskCheckWorker", "  ✓ NOTIFYING task ${task.id}: ${task.title}")
+                
+                if (hasNotificationPermission) {
+                    try {
                         NotificationUtils.showNotification(
                             applicationContext,
                             task.id,
@@ -72,15 +145,21 @@ class TaskCheckWorker(
                             task.description.ifEmpty { "Time to complete this task!" }
                         )
                         taskDao.updateLastNotified(task.id, currentTime)
-                        Log.d("TaskCheckWorker", "Notified for task: ${task.title}")
+                        Log.d("TaskCheckWorker", "  ✓ Notification sent successfully")
+                        notificationCount++
+                    } catch (e: Exception) {
+                        Log.e("TaskCheckWorker", "  ✗ Error showing notification: ${e.message}", e)
                     }
+                } else {
+                    Log.w("TaskCheckWorker", "  ✗ Cannot notify: POST_NOTIFICATIONS permission not granted")
                 }
             }
 
-            Log.d("TaskCheckWorker", "Task check completed")
+            Log.d("TaskCheckWorker", "=== CHECK COMPLETE ===")
+            Log.d("TaskCheckWorker", "Notifications sent: $notificationCount")
             Result.success()
         } catch (e: Exception) {
-            Log.e("TaskCheckWorker", "Error checking tasks", e)
+            Log.e("TaskCheckWorker", "Error checking tasks: ${e.message}", e)
             Result.retry()
         }
     }

@@ -20,6 +20,34 @@ class TaskNotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         Log.d("TaskNotificationReceiver", "Received intent: ${intent?.action}")
         
+        // Handle BOOT_COMPLETED to reschedule alarms after device reboot
+        if (intent?.action == "android.intent.action.BOOT_COMPLETED") {
+            Log.d("TaskNotificationReceiver", "Device boot completed, rescheduling alarms")
+            if (context != null) {
+                val result = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val database = TaskDatabase.getDatabase(context)
+                        val allTasks = database.taskDao().getAllTasks()
+                        allTasks.collect { tasks ->
+                            Log.d("TaskNotificationReceiver", "Found ${tasks.size} tasks to reschedule after boot")
+                            tasks.forEach { task ->
+                                if (!task.isCompleted && !io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+                                    AlarmScheduler.scheduleTaskNotification(context, task)
+                                    Log.d("TaskNotificationReceiver", "Rescheduled alarm for task: ${task.title}")
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("TaskNotificationReceiver", "Error rescheduling alarms after boot", e)
+                    } finally {
+                        result.finish()
+                    }
+                }
+            }
+            return
+        }
+        
         // Handle snooze action from notification
         if (intent?.action == "io.hometaskreminder.SNOOZE_TASK") {
             val taskId = intent.getLongExtra("TASK_ID", -1)
@@ -55,34 +83,47 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                     Log.d("TaskNotificationReceiver", "Dismissed notification for task $taskId")
                     
                     CoroutineScope(Dispatchers.IO).launch {
-                        val database = TaskDatabase.getDatabase(it)
-                        val task = database.taskDao().getTaskById(taskId)
-                        
-                        if (task != null) {
-                            if (task.isRecurring) {
-                                // For recurring tasks, calculate next occurrence
-                                val currentTime = System.currentTimeMillis()
-                                val nextDueDate = RecurringTaskUtils.calculateNextDueDate(
-                                    task.dueDate,
-                                    task.recurringFrequency,
-                                    task.recurringUnit,
-                                    task.recurringEndDate
-                                )
-                                
-                                if (nextDueDate != null) {
-                                    // Update task with next occurrence and reset lastNotified
-                                    database.taskDao().updateRecurringTaskNextOccurrence(taskId, nextDueDate, currentTime)
-                                    Log.d("TaskNotificationReceiver", "Task $taskId updated with next occurrence: $nextDueDate")
+                        try {
+                            val database = TaskDatabase.getDatabase(it)
+                            val task = database.taskDao().getTaskById(taskId)
+                            
+                            if (task != null) {
+                                if (task.isRecurring) {
+                                    // For recurring tasks, calculate next occurrence
+                                    val currentTime = System.currentTimeMillis()
+                                    val nextDueDate = RecurringTaskUtils.calculateNextDueDate(
+                                        task.dueDate,
+                                        task.recurringFrequency,
+                                        task.recurringUnit,
+                                        task.recurringEndDate
+                                    )
+                                    
+                                    if (nextDueDate != null) {
+                                        // Update task with next occurrence and reset lastNotified
+                                        database.taskDao().updateRecurringTaskNextOccurrence(taskId, nextDueDate, currentTime)
+                                        // Reschedule the alarm for the next occurrence
+                                        val updatedTask = database.taskDao().getTaskById(taskId)
+                                        if (updatedTask != null) {
+                                            AlarmScheduler.scheduleTaskNotification(it, updatedTask)
+                                        }
+                                        Log.d("TaskNotificationReceiver", "Task $taskId updated with next occurrence: $nextDueDate")
+                                    } else {
+                                        // End date reached, just update last executed time
+                                        database.taskDao().updateLastExecutedAt(taskId, currentTime)
+                                        Log.d("TaskNotificationReceiver", "Task $taskId recurring end date reached")
+                                    }
                                 } else {
-                                    // End date reached, just update last executed time
-                                    database.taskDao().updateLastExecutedAt(taskId, currentTime)
-                                    Log.d("TaskNotificationReceiver", "Task $taskId recurring end date reached")
+                                    // For non-recurring tasks, mark as complete
+                                    database.taskDao().completeTask(taskId)
+                                    // Cancel the alarm for this task
+                                    AlarmScheduler.cancelTaskNotification(it, taskId)
+                                    Log.d("TaskNotificationReceiver", "Task $taskId marked as completed and alarm cancelled")
                                 }
                             } else {
-                                // For non-recurring tasks, mark as complete
-                                database.taskDao().completeTask(taskId)
-                                Log.d("TaskNotificationReceiver", "Task $taskId marked as completed")
+                                Log.w("TaskNotificationReceiver", "Task $taskId not found in database")
                             }
+                        } catch (e: Exception) {
+                            Log.e("TaskNotificationReceiver", "Error handling COMPLETE_TASK for task $taskId", e)
                         }
                     }
                 }
@@ -107,43 +148,58 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         // Handle alarm-based notification
         if (intent?.action == "io.hometaskreminder.NOTIFY_TASK") {
             val taskId = intent.getLongExtra("TASK_ID", -1)
+            Log.d("TaskNotificationReceiver", "NOTIFY_TASK intent received for task $taskId")
             if (taskId > 0 && context != null) {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val database = TaskDatabase.getDatabase(context)
                         val task = database.taskDao().getTaskById(taskId)
                         if (task != null && !task.isCompleted) {
+                            Log.d("TaskNotificationReceiver", "Task $taskId found: ${task.title}, isCompleted: ${task.isCompleted}")
                             val currentTime = System.currentTimeMillis()
                             // Check if task is snoozed
                             if (task.snoozeUntil > currentTime) {
-                                Log.d("TaskNotificationReceiver", "Task $taskId is snoozed until ${task.snoozeUntil}")
+                                Log.d("TaskNotificationReceiver", "  → Task is snoozed until ${task.snoozeUntil}")
                                 return@launch
                             }
                             
                             // Verify the task due date is not in the past before showing notification
                             if (io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
-                                Log.d("TaskNotificationReceiver", "Task $taskId due date is in the past, not showing notification")
+                                Log.d("TaskNotificationReceiver", "  → Task due date is in the past, not showing notification")
                                 return@launch
                             }
                             
-                            NotificationUtils.showNotification(
-                                context,
-                                task.id,
-                                task.title,
-                                task.description.ifEmpty { "Time to complete this task!" }
-                            )
-                            database.taskDao().updateLastNotified(task.id, currentTime)
-                            Log.d("TaskNotificationReceiver", "Showed notification for task: ${task.title}")
+                            Log.d("TaskNotificationReceiver", "  ✓ Showing notification for task $taskId")
+                            try {
+                                NotificationUtils.showNotification(
+                                    context,
+                                    task.id,
+                                    task.title,
+                                    task.description.ifEmpty { "Time to complete this task!" }
+                                )
+                                database.taskDao().updateLastNotified(task.id, currentTime)
+                                Log.d("TaskNotificationReceiver", "  ✓ Notification shown for task: ${task.title}")
+                            } catch (e: Exception) {
+                                Log.e("TaskNotificationReceiver", "  ✗ Failed to show notification for task ${task.id}: ${e.message}", e)
+                                // Permission might be missing, but we've already logged it
+                                // The TaskReminderApp will handle requesting permission on next startup
+                            }
+                        } else {
+                            if (task == null) {
+                                Log.w("TaskNotificationReceiver", "Task $taskId not found in database")
+                            } else {
+                                Log.d("TaskNotificationReceiver", "Task $taskId is already completed")
+                            }
                         }
                     } catch (e: Exception) {
-                        Log.e("TaskNotificationReceiver", "Error showing notification", e)
+                        Log.e("TaskNotificationReceiver", "Error handling NOTIFY_TASK for task $taskId", e)
                     }
                 }
             }
             return
         }
 
-        // Handle periodic work triggering
+        // Handle periodic work triggering (if needed)
         context?.let {
             val workRequest = OneTimeWorkRequestBuilder<TaskCheckWorker>()
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
@@ -153,6 +209,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                 androidx.work.ExistingWorkPolicy.KEEP,
                 workRequest
             )
+            Log.d("TaskNotificationReceiver", "Enqueued TaskCheckWorker")
         }
     }
 }

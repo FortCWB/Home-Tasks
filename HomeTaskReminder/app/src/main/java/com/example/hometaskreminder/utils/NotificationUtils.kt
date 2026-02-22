@@ -34,6 +34,22 @@ object NotificationUtils {
 
     fun showNotification(context: Context, taskId: Long, title: String, description: String) {
         try {
+            Log.d(TAG, "Attempting to show notification for task $taskId: $title (Android API: ${Build.VERSION.SDK_INT})")
+            
+            // Check permission first on Android 13+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val hasPermission = ActivityCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                
+                if (!hasPermission) {
+                    Log.e(TAG, "✗ BLOCKED: POST_NOTIFICATIONS permission NOT granted for task $taskId: $title")
+                    Log.e(TAG, "User must grant notification permission in app settings for task reminders to work")
+                    return // Don't try to show notification without permission
+                }
+            }
+            
             val mainIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
@@ -53,7 +69,7 @@ object NotificationUtils {
 
             val snoozePendingIntent = PendingIntent.getBroadcast(
                 context,
-                taskId.toInt() + 1000, // Different ID to avoid conflicts
+                (taskId.toString() + "snooze").hashCode(), // Use unique hash
                 snoozeIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -66,7 +82,7 @@ object NotificationUtils {
 
             val completePendingIntent = PendingIntent.getBroadcast(
                 context,
-                taskId.toInt() + 2000, // Different ID to avoid conflicts
+                (taskId.toString() + "complete").hashCode(), // Use unique hash
                 completeIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -79,7 +95,7 @@ object NotificationUtils {
 
             val cancelPendingIntent = PendingIntent.getBroadcast(
                 context,
-                taskId.toInt() + 3000, // Different ID to avoid conflicts
+                (taskId.toString() + "cancel").hashCode(), // Use unique hash
                 cancelIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -92,30 +108,25 @@ object NotificationUtils {
                 .setContentIntent(mainPendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .addAction(R.drawable.ic_notification, "Snooze 15m", snoozePendingIntent)
-                .addAction(R.drawable.ic_notification, "Finalized", completePendingIntent)
+                .addAction(R.drawable.ic_notification, "Complete", completePendingIntent)
                 .addAction(R.drawable.ic_notification, "Cancel", cancelPendingIntent)
                 .build()
 
             val notificationManager = context.getSystemService(NotificationManager::class.java)
             
-            // Check permission on Android 13+
+            // For Android 13+, we've already checked permission above, so just notify
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ActivityCompat.checkSelfPermission(
-                        context,
-                        android.Manifest.permission.POST_NOTIFICATIONS
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    notificationManager?.notify(taskId.toInt(), notification)
-                    Log.d(TAG, "Notification shown for task $taskId: $title")
-                } else {
-                    Log.w(TAG, "POST_NOTIFICATIONS permission not granted for task $taskId")
-                }
-            } else {
                 notificationManager?.notify(taskId.toInt(), notification)
-                Log.d(TAG, "Notification shown for task $taskId: $title")
+                Log.d(TAG, "✓ Notification shown for task $taskId: $title (permission verified)")
+            } else {
+                // Pre-Android 13 - no permission check needed
+                notificationManager?.notify(taskId.toInt(), notification)
+                Log.d(TAG, "✓ Notification shown for task $taskId: $title (Android < 13)")
             }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "SecurityException: Cannot show notification for task $taskId. POST_NOTIFICATIONS permission may not be granted.", e)
         } catch (e: Exception) {
-            Log.e(TAG, "Error showing notification for task $taskId", e)
+            Log.e(TAG, "Error showing notification for task $taskId: ${e.message}", e)
         }
     }
 }
