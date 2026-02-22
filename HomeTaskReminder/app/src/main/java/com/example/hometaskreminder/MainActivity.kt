@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +35,9 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
-            // Permission granted
+            android.util.Log.d("MainActivity", "✓ POST_NOTIFICATIONS permission GRANTED")
+        } else {
+            android.util.Log.w("MainActivity", "✗ POST_NOTIFICATIONS permission DENIED - notifications will not be shown")
         }
     }
 
@@ -215,13 +218,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            
+            if (!hasPermission) {
+                android.util.Log.w("MainActivity", "POST_NOTIFICATIONS permission not yet granted, requesting now...")
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                android.util.Log.d("MainActivity", "✓ POST_NOTIFICATIONS permission already granted")
             }
+        } else {
+            android.util.Log.d("MainActivity", "Android < 13 (TIRAMISU), notification permission not required")
         }
     }
 }

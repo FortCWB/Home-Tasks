@@ -48,8 +48,15 @@ object AlarmScheduler {
 
         try {
             val currentTime = System.currentTimeMillis()
+            val minutesUntilNotification = (notificationTimeMillis - currentTime) / (1000 * 60)
             
-            Log.d(TAG, "Task ${task.id} - Current: $currentTime, Scheduled: $notificationTimeMillis, Date: $notificationDateTime")
+            Log.d(TAG, "====== SCHEDULING ALARM ======")
+            Log.d(TAG, "Task ID: ${task.id}")
+            Log.d(TAG, "Task Title: ${task.title}")
+            Log.d(TAG, "Current Time: $currentTime")
+            Log.d(TAG, "Notification Time: $notificationTimeMillis")
+            Log.d(TAG, "Notification DateTime: $notificationDateTime")
+            Log.d(TAG, "Minutes Until: $minutesUntilNotification")
             
             if (notificationTimeMillis > currentTime) {
                 // Schedule alarm for future time only
@@ -58,13 +65,15 @@ object AlarmScheduler {
                     notificationTimeMillis,
                     pendingIntent
                 )
-                Log.d(TAG, "Scheduled notification for task ${task.id} at $notificationDateTime")
+                Log.d(TAG, "✓ ALARM SET - Task ${task.id} will notify in $minutesUntilNotification minutes")
+                Log.d(TAG, "==============================")
             } else {
                 // Notification time is in the past, do not schedule
-                Log.d(TAG, "Notification time has passed for task ${task.id}, not scheduling")
+                Log.w(TAG, "✗ PAST TIME - Task ${task.id} notification was ${Math.abs(minutesUntilNotification)} minutes ago")
+                Log.d(TAG, "==============================")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error scheduling alarm for task ${task.id}", e)
+            Log.e(TAG, "Error scheduling alarm for task ${task.id}: ${e.message}", e)
         }
     }
 

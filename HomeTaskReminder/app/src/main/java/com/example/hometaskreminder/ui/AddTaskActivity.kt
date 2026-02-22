@@ -16,6 +16,10 @@ import io.hometaskreminder.data.Task
 import io.hometaskreminder.utils.AlarmScheduler
 import io.hometaskreminder.utils.DateTimeUtils
 import io.hometaskreminder.viewmodel.TaskViewModel
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
@@ -158,13 +162,26 @@ class AddTaskActivity : AppCompatActivity() {
             recurringEndDate = endDate
         )
 
-        viewModel.insertTask(task) { insertedTaskId ->
-            // Schedule alarm for the newly created task only if date/time is in the future
-            val insertedTask = task.copy(id = insertedTaskId)
-            if (!DateTimeUtils.isInPast(insertedTask.dueDate, insertedTask.notificationTime)) {
-                AlarmScheduler.scheduleTaskNotification(this, insertedTask)
+        // Use lifecycleScope to wait for the async task insertion and alarm scheduling
+        lifecycleScope.launch {
+            viewModel.insertTask(task) { insertedTaskId ->
+                // Schedule alarm for the newly created task
+                val insertedTask = task.copy(id = insertedTaskId)
+                val isInPast = DateTimeUtils.isInPast(insertedTask.dueDate, insertedTask.notificationTime)
+                
+                Log.d("AddTaskActivity", "Task $insertedTaskId created: ${task.title}")
+                Log.d("AddTaskActivity", "Due date: ${DateTimeUtils.formatDate(insertedTask.dueDate)}, Time: ${String.format("%02d:%02d", insertedTask.notificationTime / 60, insertedTask.notificationTime % 60)}, IsInPast: $isInPast")
+                
+                if (!isInPast) {
+                    AlarmScheduler.scheduleTaskNotification(this@AddTaskActivity, insertedTask)
+                    Log.d("AddTaskActivity", "✓ Scheduled alarm for new task $insertedTaskId")
+                } else {
+                    Log.d("AddTaskActivity", "Task $insertedTaskId due date/time is in the past, not scheduling alarm")
+                }
             }
+            // Wait a bit for the async operations to complete
+            delay(1000)
+            finish()
         }
-        finish()
     }
 }

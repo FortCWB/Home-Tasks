@@ -3,7 +3,11 @@
 ## Getting Started
 
 ### 1. First Launch
-When you open the app for the first time, you'll see an empty task list. The app is ready to manage your home maintenance tasks!
+When you open the app for the first time, you'll be asked to grant notification permission. **You must grant this permission for the app to send task reminders.**
+
+On Android 13+, if you dismiss or deny the permission request:
+- The app will work, but notifications won't be shown
+- To enable notifications later, go to **Settings > Apps > Home Task Reminder > Notifications** and toggle it On
 
 ### 2. Create Your First Task
 
@@ -11,7 +15,10 @@ When you open the app for the first time, you'll see an empty task list. The app
 2. Enter a task title (e.g., "Clean pool", "Change light bulb")
 3. Optionally add a description with more details
 4. Tap "Select Date" and choose when the task should be done
-5. Tap "Save" to create the task
+5. Set a notification time (what time of day to be reminded)
+6. Tap "Save" to create the task
+
+**The app will schedule a notification for the task's date and time, AND will check every 15 minutes for any due tasks.**
 
 ### 3. Set Up Recurring Tasks
 
@@ -24,6 +31,8 @@ When you open the app for the first time, you'll see an empty task list. The app
    - Uncheck it and set an end date for tasks with a fixed duration
 6. Save the task
 
+**When you complete a recurring task, the app automatically schedules the next occurrence.**
+
 ### 4. View Your Tasks
 
 - Tasks appear in a list with their title, description, and due date
@@ -32,10 +41,75 @@ When you open the app for the first time, you'll see an empty task list. The app
 
 ### 5. Get Notified
 
-The app checks for due tasks every 15 minutes and sends notifications:
-- Tap a notification to open the app
-- On the task card, use the **Snooze** button to postpone for 15 minutes
-- Use the **Complete** button to mark it done
+**TWO notification systems are active:**
+
+1. **Scheduled Notifications** (AlarmManager):
+   - Triggers at the exact date/time you set
+   - Very reliable, even if app is not running
+   
+2. **Periodic Checks** (WorkManager):
+   - Runs every 15 minutes
+   - Catches any tasks you might have missed
+   - Works even if the app is closed
+
+When you receive a notification:
+- **Tap it** to open the app and view the task
+- **"Snooze 15m"** - Postpone the reminder for 15 minutes
+- **"Complete"** - Mark the task as done (or schedule next occurrence for recurring tasks)
+- **"Cancel"** - Dismiss the notification without completing the task
+
+### Permission Requirements (Android 13+)
+
+**POST_NOTIFICATIONS Permission:**
+- Required for notifications to work
+- Requested when you open the app for the first time
+- **MUST be granted for reminders to function**
+
+If you denied it initially:
+- Go to **Settings > Apps > Home Task Reminder > Permissions > Notifications**
+- Toggle it **ON**
+- Restart the app
+
+**BOOT_COMPLETED Permission:**
+- Allows the app to reschedule tasks after device restart
+- Automatically granted from manifest
+
+## Troubleshooting Notifications
+
+### No notifications are showing
+
+**Check 1: Is the notification permission granted?**
+- Go to Settings > Apps > Home Task Reminder > Notifications
+- It should show "Allowed" or "On"
+
+**Check 2: Are your tasks in the future?**
+- Create a test task for today with a notification time within the next 5 minutes
+- You should see a notification within 15 minutes at the latest
+
+**Check 3: Are notifications enabled in system settings?**
+- Go to Settings > Notifications
+- Make sure "Home Task Reminder" is not silenced or blocked
+
+**Check 4: Check the logs**
+Open Android Studio and view the logcat output while testing:
+```
+adb logcat | grep -E "TaskNotificationReceiver|TaskCheckWorker|NotificationUtils|MainActivity"
+```
+
+Look for messages like:
+- `✓ Notification shown for task X` - Notification was successful
+- `✗ BLOCKED: POST_NOTIFICATIONS permission` - Permission is missing
+- `Ready to notify task X` - Task is due and ready to notify
+
+### Notifications work sometimes but not always
+
+This is usually due to:
+1. **Device battery optimization** - Android may restrict background work
+   - Go to Settings > Battery and disable battery optimization for the app
+   
+2. **Notification permission revoked after update** - Grant it again in app settings
+
+3. **Task date/time is in the past** - Create tasks with future dates/times
 
 ## Tips & Tricks
 
@@ -52,37 +126,34 @@ The app checks for due tasks every 15 minutes and sends notifications:
 - Tap on due date buttons to open a calendar picker
 - For one-time tasks, don't enable recurring
 - For seasonal tasks, set an end date
+- Set notification times for when you want to be reminded
 
 ### Managing Notifications
 
-- Snooze 15 minutes without dismissing the task
+- Snooze 15 minutes to postpone without dismissing the task
 - Complete immediately when you finish
-- Notifications won't repeat for 15 minutes after snooze
+- Snoozed notifications won't repeat until the snooze expires
 
 ## Features Overview
 
 ✅ **Add & Manage Tasks** - Create, edit, delete tasks easily  
-🔄 **Recurring Tasks** - Set up patterns for regular maintenance  
+✅ **Recurring Tasks** - Set up patterns for regular maintenance  
 📅 **Flexible Scheduling** - One-time or repeating with custom patterns  
-🔔 **Smart Notifications** - Get reminders for upcoming tasks  
+🔔 **Dual Notifications** - Scheduled alarms + periodic checks  
 ⏸️ **Snooze Option** - Postpone notifications for 15 minutes  
+✅ **Complete & Continue** - Mark done or schedule next occurrence  
 📱 **Simple UI** - Clean, intuitive design with Material Design 3  
 💾 **Persistent Storage** - Tasks saved locally on your device  
+🔄 **Auto-Reschedule** - Alarms restored after device reboot  
 
 ## Need More Help?
 
-- Long-press items for additional options (coming soon)
 - All data is stored locally on your device
-- The app works offline
-
-## Settings (Future Enhancement)
-
-More customization options coming in future updates:
-- Custom snooze durations
-- Task categories
-- Completion history
-- Export/import tasks
+- The app works offline (but needs internet briefly for initial sync if needed)
+- Permission grants persist after app updates
+- Long-press items for additional options (coming soon)
 
 ---
 
 Enjoy keeping your home maintained with ease!
+
