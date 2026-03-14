@@ -87,4 +87,13 @@ object DateTimeUtils {
         val now = LocalDateTime.now(ZoneId.systemDefault())
         return taskDateTime < now
     }
-}
+
+    fun applyNotificationTime(dateMillis: Long, notificationTimeMinutes: Int): Long {
+        val localDate = toLocalDate(dateMillis)
+        val hours = notificationTimeMinutes / 60
+        val minutes = notificationTimeMinutes % 60
+        return localDate.atTime(hours, minutes)
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+    }

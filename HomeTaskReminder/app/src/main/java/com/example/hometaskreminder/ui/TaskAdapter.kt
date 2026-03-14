@@ -67,7 +67,8 @@ class TaskAdapter(
                 // Show next planned execution for recurring tasks
                 val nextExecution = RecurringTaskUtils.getNextOccurrenceDate(task)
                 if (nextExecution != null) {
-                    nextExecutionTextView.text = "Next planned: ${DateTimeUtils.formatDateTime(nextExecution)}"
+                    val nextExecutionWithTime = DateTimeUtils.applyNotificationTime(nextExecution, task.notificationTime)
+                    nextExecutionTextView.text = "Next planned: ${DateTimeUtils.formatDateTime(nextExecutionWithTime)}"
                     nextExecutionTextView.visibility = View.VISIBLE
                 } else {
                     nextExecutionTextView.visibility = View.GONE
