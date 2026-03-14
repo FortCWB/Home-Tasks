@@ -37,6 +37,14 @@ class TaskRepository(private val taskDao: TaskDao) {
         taskDao.snoozeTask(id, snoozeTime)
     }
 
+    suspend fun updateSnoozeUntil(id: Long, snoozeUntil: Long) {
+        taskDao.updateSnoozeUntil(id, snoozeUntil)
+    }
+
+    suspend fun clearSnoozeUntil(id: Long) {
+        taskDao.clearSnoozeUntil(id)
+    }
+
     suspend fun updateLastExecutedAt(id: Long, executedTime: Long) {
         taskDao.updateLastExecutedAt(id, executedTime)
     }

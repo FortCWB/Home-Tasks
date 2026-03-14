@@ -157,7 +157,14 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                         if (task != null && !task.isCompleted) {
                             Log.d("TaskNotificationReceiver", "Task $taskId found: ${task.title}, isCompleted: ${task.isCompleted}")
                             val currentTime = System.currentTimeMillis()
-                            // Check if task is snoozed
+                            
+                            // Clean up expired snooze if present
+                            if (task.snoozeUntil > 0 && task.snoozeUntil <= currentTime) {
+                                database.taskDao().clearSnoozeUntil(taskId)
+                                Log.d("TaskNotificationReceiver", "  → Cleared expired snooze for task $taskId")
+                            }
+                            
+                            // Check if task is currently snoozed
                             if (task.snoozeUntil > currentTime) {
                                 Log.d("TaskNotificationReceiver", "  → Task is snoozed until ${task.snoozeUntil}")
                                 return@launch

@@ -36,12 +36,18 @@ interface TaskDao {
     @Query("UPDATE tasks SET snoozeUntil = :snoozeTime WHERE id = :id")
     suspend fun snoozeTask(id: Long, snoozeTime: Long)
 
+    @Query("UPDATE tasks SET snoozeUntil = :snoozeUntil WHERE id = :id")
+    suspend fun updateSnoozeUntil(id: Long, snoozeUntil: Long)
+
+    @Query("UPDATE tasks SET snoozeUntil = 0 WHERE id = :id")
+    suspend fun clearSnoozeUntil(id: Long)
+
     @Query("UPDATE tasks SET lastNotified = :notifiedTime WHERE id = :id")
     suspend fun updateLastNotified(id: Long, notifiedTime: Long)
 
     @Query("UPDATE tasks SET lastExecutedAt = :executedTime WHERE id = :id")
     suspend fun updateLastExecutedAt(id: Long, executedTime: Long)
 
-    @Query("UPDATE tasks SET dueDate = :nextDueDate, lastNotified = 0, lastExecutedAt = :executedTime WHERE id = :id")
+    @Query("UPDATE tasks SET dueDate = :nextDueDate, lastNotified = 0, lastExecutedAt = :executedTime, snoozeUntil = 0 WHERE id = :id")
     suspend fun updateRecurringTaskNextOccurrence(id: Long, nextDueDate: Long, executedTime: Long)
 }
