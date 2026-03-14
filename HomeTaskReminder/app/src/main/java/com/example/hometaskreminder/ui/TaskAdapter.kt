@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import io.hometaskreminder.R
 import io.hometaskreminder.data.Task
 import io.hometaskreminder.utils.DateTimeUtils
+import io.hometaskreminder.utils.RecurringTaskUtils
 
 class TaskAdapter(
     private val onTaskClick: (Task) -> Unit,
@@ -39,6 +40,7 @@ class TaskAdapter(
         private val descriptionTextView: TextView = itemView.findViewById(R.id.taskDescription)
         private val dateTextView: TextView = itemView.findViewById(R.id.taskDate)
         private val lastExecutedTextView: TextView = itemView.findViewById(R.id.taskLastExecuted)
+        private val nextExecutionTextView: TextView = itemView.findViewById(R.id.taskNextExecution)
         private val recurringTextView: TextView = itemView.findViewById(R.id.taskRecurring)
         private val editButton: ImageButton = itemView.findViewById(R.id.editButton)
         private val deleteButton: ImageButton = itemView.findViewById(R.id.deleteButton)
@@ -62,6 +64,15 @@ class TaskAdapter(
                 }
                 lastExecutedTextView.visibility = View.VISIBLE
 
+                // Show next planned execution for recurring tasks
+                val nextExecution = RecurringTaskUtils.getNextOccurrenceDate(task)
+                if (nextExecution != null) {
+                    nextExecutionTextView.text = "Next planned: ${DateTimeUtils.formatDateTime(nextExecution)}"
+                    nextExecutionTextView.visibility = View.VISIBLE
+                } else {
+                    nextExecutionTextView.visibility = View.GONE
+                }
+
                 recurringTextView.text = "Recurring: Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
                 recurringTextView.visibility = View.VISIBLE
             } else {
@@ -72,6 +83,8 @@ class TaskAdapter(
                 } else {
                     lastExecutedTextView.visibility = View.GONE
                 }
+
+                nextExecutionTextView.visibility = View.GONE
 
                 recurringTextView.text = "Recurring: One-time task"
                 recurringTextView.visibility = View.VISIBLE
