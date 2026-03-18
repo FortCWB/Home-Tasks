@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import io.hometaskreminder.R
 import io.hometaskreminder.data.Task
 import io.hometaskreminder.utils.DateTimeUtils
+import io.hometaskreminder.utils.RecurringTaskUtils
 
 class TaskAdapter(
     private val onTaskClick: (Task) -> Unit,
@@ -38,7 +39,9 @@ class TaskAdapter(
         private val titleTextView: TextView = itemView.findViewById(R.id.taskTitle)
         private val descriptionTextView: TextView = itemView.findViewById(R.id.taskDescription)
         private val dateTextView: TextView = itemView.findViewById(R.id.taskDate)
+        private val createdTextView: TextView = itemView.findViewById(R.id.taskCreated)
         private val lastExecutedTextView: TextView = itemView.findViewById(R.id.taskLastExecuted)
+        private val nextPlannedTextView: TextView = itemView.findViewById(R.id.taskNextPlanned)
         private val recurringTextView: TextView = itemView.findViewById(R.id.taskRecurring)
         private val editButton: ImageButton = itemView.findViewById(R.id.editButton)
         private val deleteButton: ImageButton = itemView.findViewById(R.id.deleteButton)
@@ -51,9 +54,14 @@ class TaskAdapter(
             descriptionTextView.text = task.description
             descriptionTextView.visibility = if (task.description.isEmpty()) View.GONE else View.VISIBLE
 
-            dateTextView.text = DateTimeUtils.formatDate(task.dueDate)
-
             if (task.isRecurring) {
+                // Hide the main date for recurring tasks
+                dateTextView.visibility = View.GONE
+
+                // Show created date for recurring tasks
+                createdTextView.text = "Created: ${DateTimeUtils.formatDate(task.createdAt)}"
+                createdTextView.visibility = View.VISIBLE
+
                 // Show last execution time if available for recurring tasks
                 if (task.lastExecutedAt > 0) {
                     lastExecutedTextView.text = "Last executed: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
@@ -62,9 +70,20 @@ class TaskAdapter(
                 }
                 lastExecutedTextView.visibility = View.VISIBLE
 
+                // Show next planned occurrence - use dueDate directly as it's already the next occurrence
+                nextPlannedTextView.text = "Next planned: ${DateTimeUtils.formatDate(task.dueDate)}"
+                nextPlannedTextView.visibility = View.VISIBLE
+
                 recurringTextView.text = "Recurring: Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
                 recurringTextView.visibility = View.VISIBLE
             } else {
+                // Show the due date for non-recurring tasks
+                dateTextView.text = DateTimeUtils.formatDate(task.dueDate)
+                dateTextView.visibility = View.VISIBLE
+
+                // Hide created date for non-recurring tasks
+                createdTextView.visibility = View.GONE
+
                 // Show completion time for non-recurring tasks if completed
                 if (task.isCompleted && task.lastExecutedAt > 0) {
                     lastExecutedTextView.text = "Completed at: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
@@ -72,6 +91,8 @@ class TaskAdapter(
                 } else {
                     lastExecutedTextView.visibility = View.GONE
                 }
+
+                nextPlannedTextView.visibility = View.GONE
 
                 recurringTextView.text = "Recurring: One-time task"
                 recurringTextView.visibility = View.VISIBLE
