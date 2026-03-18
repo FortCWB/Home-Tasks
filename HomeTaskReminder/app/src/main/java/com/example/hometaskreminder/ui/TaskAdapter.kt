@@ -71,7 +71,9 @@ class TaskAdapter(
                 lastExecutedTextView.visibility = View.VISIBLE
 
                 // Show next planned occurrence - use dueDate directly as it's already the next occurrence
-                nextPlannedTextView.text = "Next planned: ${DateTimeUtils.formatDate(task.dueDate)}"
+                // Calculate the actual notification time by adding notificationTime to the due date
+                val notificationTimeMs = task.dueDate + (task.notificationTime * 60 * 1000L)
+                nextPlannedTextView.text = "Next planned: ${DateTimeUtils.formatDateTime(notificationTimeMs)}"
                 nextPlannedTextView.visibility = View.VISIBLE
 
                 recurringTextView.text = "Recurring: Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
