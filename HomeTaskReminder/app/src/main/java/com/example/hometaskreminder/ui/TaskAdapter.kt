@@ -71,7 +71,7 @@ class TaskAdapter(
                 lastExecutedTextView.visibility = View.VISIBLE
 
                 // Show next planned occurrence - use dueDate directly as it's already the next occurrence
-                nextPlannedTextView.text = "Next planned: ${DateTimeUtils.formatDate(task.dueDate)}"
+                nextPlannedTextView.text = "Next planned: ${DateTimeUtils.formatDateTime(task.dueDate)}"
                 nextPlannedTextView.visibility = View.VISIBLE
 
                 recurringTextView.text = "Recurring: Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
