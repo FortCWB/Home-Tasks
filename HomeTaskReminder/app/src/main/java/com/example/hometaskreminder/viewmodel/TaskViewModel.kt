@@ -52,8 +52,10 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             val currentTime = System.currentTimeMillis()
             
             // Calculate next due date for recurring task
+            // Use lastExecutedAt if available to avoid skipping occurrences
+            val baseDate = if (task.lastExecutedAt > 0) task.lastExecutedAt else task.dueDate
             val nextDueDate = RecurringTaskUtils.calculateNextDueDate(
-                task.dueDate,
+                baseDate,
                 task.recurringFrequency,
                 task.recurringUnit,
                 task.recurringEndDate
