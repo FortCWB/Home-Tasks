@@ -43,14 +43,6 @@
                     android:layout_marginTop="4dp" />
 
                 <TextView
-                    android:id="@+id/taskDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/primary"
-                    android:layout_marginTop="4dp" />
-
-                <TextView
                     android:id="@+id/taskCreated"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -58,6 +50,14 @@
                     android:textColor="@color/primary_light"
                     android:layout_marginTop="4dp"
                     android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/taskDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/primary_light"
+                    android:layout_marginTop="4dp" />
 
                 <TextView
                     android:id="@+id/taskLastExecuted"
