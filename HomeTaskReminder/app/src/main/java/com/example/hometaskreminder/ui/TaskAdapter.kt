@@ -79,21 +79,22 @@ class TaskAdapter(
                 recurringTextView.text = "Recurring: Every ${task.recurringFrequency} ${task.recurringUnit.lowercase()}"
                 recurringTextView.visibility = View.VISIBLE
             } else {
-                // Show the due date for non-recurring tasks
-                dateTextView.text = DateTimeUtils.formatDate(task.dueDate)
+                // Show created date for non-recurring tasks
+                createdTextView.text = "Created: ${DateTimeUtils.formatDate(task.createdAt)}"
+                createdTextView.visibility = View.VISIBLE
+
+                // Show planned/completed date for non-recurring tasks
+                if (task.isCompleted && task.lastExecutedAt > 0) {
+                    dateTextView.text = "Completed at: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
+                } else {
+                    // Calculate the notification time by adding notificationTime to the due date
+                    val notificationTimeMs = task.dueDate + (task.notificationTime * 60 * 1000L)
+                    dateTextView.text = "Scheduled: ${DateTimeUtils.formatDateTime(notificationTimeMs)}"
+                }
                 dateTextView.visibility = View.VISIBLE
 
-                // Hide created date for non-recurring tasks
-                createdTextView.visibility = View.GONE
-
-                // Show completion time for non-recurring tasks if completed
-                if (task.isCompleted && task.lastExecutedAt > 0) {
-                    lastExecutedTextView.text = "Completed at: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
-                    lastExecutedTextView.visibility = View.VISIBLE
-                } else {
-                    lastExecutedTextView.visibility = View.GONE
-                }
-
+                // Hide other info for non-recurring tasks
+                lastExecutedTextView.visibility = View.GONE
                 nextPlannedTextView.visibility = View.GONE
 
                 recurringTextView.text = "Recurring: One-time task"
