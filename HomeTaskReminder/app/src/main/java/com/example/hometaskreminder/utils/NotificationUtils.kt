@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioManager
 import android.media.RingtoneManager
 import android.os.Build
 import android.util.Log
@@ -16,7 +15,8 @@ import io.hometaskreminder.R
 import io.hometaskreminder.worker.TaskNotificationReceiver
 
 object NotificationUtils {
-    private const val CHANNEL_ID = "task_reminder"
+    private const val CHANNEL_ID = "task_reminder_v2"
+    private const val CHANNEL_ID_LEGACY = "task_reminder"
     private const val CHANNEL_NAME = "Task Reminders"
     private const val SNOOZE_ACTION = "io.hometaskreminder.SNOOZE_TASK"
     private const val COMPLETE_ACTION = "io.hometaskreminder.COMPLETE_TASK"
@@ -25,30 +25,32 @@ object NotificationUtils {
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationManager = context.getSystemService(NotificationManager::class.java)
+
+            // Delete legacy channel so its stale IMPORTANCE_DEFAULT settings don't linger
+            notificationManager?.deleteNotificationChannel(CHANNEL_ID_LEGACY)
+
+            // IMPORTANCE_HIGH is required for vibration to fire reliably.
+            // The system automatically respects the device ringer mode
+            // (sound / vibrate / silent) — no manual AudioManager checks needed.
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance)
             channel.description = "Notifications for home task reminders"
-            
-            // Enable vibration for the notification channel
+
             channel.enableVibration(true)
-            
-            // Set vibration pattern: wait 250ms, vibrate 250ms, wait 250ms, vibrate 500ms
             channel.vibrationPattern = longArrayOf(0, 250, 250, 250, 250, 500)
-            
-            // Set notification sound
+
             val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val audioAttr = android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
                 .build()
             channel.setSound(soundUri, audioAttr)
-            
-            // Enable lights on the notification channel
+
             channel.enableLights(true)
-            channel.lightColor = 0xFF00FF00.toInt() // Green color
-            
-            val notificationManager = context.getSystemService(NotificationManager::class.java)
+            channel.lightColor = 0xFF00FF00.toInt() // Green
+
             notificationManager?.createNotificationChannel(channel)
-            Log.d(TAG, "Notification channel created with sound and vibration support")
+            Log.d(TAG, "Notification channel created (IMPORTANCE_HIGH) — system handles sound/vibrate/silent automatically")
         }
     }
 
@@ -120,32 +122,11 @@ object NotificationUtils {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            // Get device audio profile to determine if we should vibrate/sound
-            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val ringerMode = audioManager.ringerMode
-            
-            // Set vibration and sound based on device profile
-            val vibrationPattern = when (ringerMode) {
-                AudioManager.RINGER_MODE_SILENT -> {
-                    Log.d(TAG, "Device in SILENT mode - no vibration/sound")
-                    null  // No vibration in silent mode
-                }
-                AudioManager.RINGER_MODE_VIBRATE -> {
-                    Log.d(TAG, "Device in VIBRATE mode - vibration only")
-                    longArrayOf(0, 250, 250, 250, 250, 500)  // Vibrate pattern
-                }
-                AudioManager.RINGER_MODE_NORMAL -> {
-                    Log.d(TAG, "Device in NORMAL mode - vibration + sound")
-                    longArrayOf(0, 250, 250, 250, 250, 500)  // Vibrate pattern
-                }
-                else -> longArrayOf(0, 250, 250, 250, 250, 500)
-            }
-            
-            val soundUri = when (ringerMode) {
-                AudioManager.RINGER_MODE_SILENT -> null  // No sound in silent mode
-                else -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)  // Notification sound
-            }
-            
+            // On API 26+, the notification channel owns sound/vibration — the system
+            // automatically honours the device ringer mode (sound / vibrate / silent).
+            // On pre-API 26, DEFAULT_ALL delegates the same decision to the system.
+            // Never check AudioManager.ringerMode manually; doing so breaks ringer-mode
+            // compliance (e.g. vibrate mode was silently suppressed by the old code).
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
@@ -153,19 +134,10 @@ object NotificationUtils {
                 .setAutoCancel(true)
                 .setContentIntent(mainPendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setDefaults(NotificationCompat.DEFAULT_ALL) // pre-API 26 fallback
                 .addAction(R.drawable.ic_notification, "Snooze 15m", snoozePendingIntent)
                 .addAction(R.drawable.ic_notification, "Complete", completePendingIntent)
                 .addAction(R.drawable.ic_notification, "Cancel", cancelPendingIntent)
-                .apply {
-                    // Add vibration if not in silent mode
-                    if (vibrationPattern != null) {
-                        setVibrate(vibrationPattern)
-                    }
-                    // Add sound if not in silent mode
-                    if (soundUri != null) {
-                        setSound(soundUri, AudioManager.STREAM_NOTIFICATION)
-                    }
-                }
                 .build()
 
             val notificationManager = context.getSystemService(NotificationManager::class.java)
