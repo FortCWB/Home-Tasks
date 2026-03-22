@@ -71,8 +71,7 @@ class TaskAdapter(
                 lastExecutedTextView.visibility = View.VISIBLE
 
                 // Show next planned occurrence - use dueDate directly as it's already the next occurrence
-                // Calculate the actual notification time by adding notificationTime to the due date
-                val notificationTimeMs = task.dueDate + (task.notificationTime * 60 * 1000L)
+                val notificationTimeMs = DateTimeUtils.applyNotificationTime(task.dueDate, task.notificationTime)
                 nextPlannedTextView.text = "Next planned: ${DateTimeUtils.formatDateTime(notificationTimeMs)}"
                 nextPlannedTextView.visibility = View.VISIBLE
 
@@ -87,8 +86,7 @@ class TaskAdapter(
                 if (task.isCompleted && task.lastExecutedAt > 0) {
                     dateTextView.text = "Completed at: ${DateTimeUtils.formatDateTime(task.lastExecutedAt)}"
                 } else {
-                    // Calculate the notification time by adding notificationTime to the due date
-                    val notificationTimeMs = task.dueDate + (task.notificationTime * 60 * 1000L)
+                    val notificationTimeMs = DateTimeUtils.applyNotificationTime(task.dueDate, task.notificationTime)
                     dateTextView.text = "Scheduled: ${DateTimeUtils.formatDateTime(notificationTimeMs)}"
                 }
                 dateTextView.visibility = View.VISIBLE
