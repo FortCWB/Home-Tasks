@@ -19,6 +19,7 @@ import io.hometaskreminder.R
 import io.hometaskreminder.data.Task
 import io.hometaskreminder.utils.AlarmScheduler
 import io.hometaskreminder.utils.DateTimeUtils
+import io.hometaskreminder.utils.RecurringTaskUtils
 import io.hometaskreminder.viewmodel.TaskViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -135,7 +136,11 @@ class EditTaskActivity : AppCompatActivity() {
     }
 
     private fun showDatePicker(isStartDate: Boolean) {
-        val today = LocalDate.now()
+        val initial = if (isStartDate) {
+            DateTimeUtils.toLocalDate(selectedDate)
+        } else {
+            selectedEndDate?.let { DateTimeUtils.toLocalDate(it) } ?: LocalDate.now()
+        }
         val dialog = DatePickerDialog(
             this,
             { _, year, month, dayOfMonth ->
@@ -148,9 +153,9 @@ class EditTaskActivity : AppCompatActivity() {
                     endDateButton.text = DateTimeUtils.formatDate(selectedMillis)
                 }
             },
-            today.year,
-            today.monthValue - 1,
-            today.dayOfMonth
+            initial.year,
+            initial.monthValue - 1,
+            initial.dayOfMonth
         )
         dialog.show()
     }
@@ -204,25 +209,52 @@ class EditTaskActivity : AppCompatActivity() {
         // Get the original task to preserve state
         lifecycleScope.launch {
             val originalTask = viewModel.getTaskById(taskId)
-            
+
             // Determine if the due date changed
             val dueDateChanged = originalTask?.dueDate != selectedDate
-            
+
+            // Determine if any recurring settings changed
+            val recurringSettingsChanged = originalTask?.isRecurring != isRecurring ||
+                originalTask?.recurringFrequency != frequency ||
+                originalTask?.recurringUnit != frequencyUnit ||
+                originalTask?.recurringEndDate != endDate
+
+            // If scheduling changed, reset execution tracking so recurrence is recalculated
+            // from the new dueDate rather than stale lastExecutedAt
+            val schedulingChanged = dueDateChanged || recurringSettingsChanged
+
+            // When only recurring settings change (not the due date), recalculate next occurrence
+            // from today using the new frequency
+            val finalDueDate = if (recurringSettingsChanged && !dueDateChanged && isRecurring) {
+                val today = LocalDate.now()
+                val todayMillis = DateTimeUtils.toMillis(today.year, today.monthValue, today.dayOfMonth)
+                RecurringTaskUtils.calculateNextDueDate(
+                    todayMillis,
+                    frequency,
+                    frequencyUnit,
+                    endDate
+                ) ?: selectedDate  // Fallback to selectedDate if calculation returns null
+            } else {
+                selectedDate
+            }
+
             val task = Task(
                 id = taskId,
                 title = title,
                 description = description,
-                dueDate = selectedDate,
+                dueDate = finalDueDate,
                 notificationTime = notificationTime,
                 isRecurring = isRecurring,
                 recurringFrequency = frequency,
                 recurringUnit = frequencyUnit,
                 recurringEndDate = endDate,
-                isCompleted = originalTask?.isCompleted ?: false, // Preserve completion status
-                lastExecutedAt = originalTask?.lastExecutedAt ?: 0, // Preserve last executed time
-                // Reset lastNotified if due date changed so it can notify again
-                lastNotified = if (dueDateChanged) 0 else (originalTask?.lastNotified ?: 0),
-                snoozeUntil = 0, // Reset snooze status
+                // Reset completion so a rescheduled task becomes active again
+                isCompleted = if (schedulingChanged) false else (originalTask?.isCompleted ?: false),
+                // Reset lastExecutedAt so next occurrence is calculated from dueDate, not stale data
+                lastExecutedAt = if (schedulingChanged) 0 else (originalTask?.lastExecutedAt ?: 0),
+                // Reset lastNotified so a fresh notification fires on the new schedule
+                lastNotified = if (schedulingChanged) 0 else (originalTask?.lastNotified ?: 0),
+                snoozeUntil = 0, // Always reset snooze status
                 createdAt = originalTask?.createdAt ?: System.currentTimeMillis()
             )
 
