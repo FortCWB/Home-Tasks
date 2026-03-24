@@ -58,6 +58,20 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun completeTaskFromMainScreen(id: Long) = viewModelScope.launch {
+        try {
+            withContext(Dispatchers.IO) {
+                val currentTime = System.currentTimeMillis()
+                // Only update lastExecutedAt when clicking COMPLETE NOW on main screen
+                // Do NOT recalculate next due date - it should remain unchanged
+                repository.updateLastExecutedAt(id, currentTime)
+                Log.d("TaskViewModel", "Task $id marked as executed from main screen, lastExecutedAt: $currentTime")
+            }
+        } catch (e: Exception) {
+            Log.e("TaskViewModel", "Error marking task as executed", e)
+        }
+    }
+
     fun executeRecurringTask(id: Long) = viewModelScope.launch {
         try {
             withContext(Dispatchers.IO) {
@@ -75,9 +89,9 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 
                 if (nextDueDate != null) {
-                    // Update task with next occurrence and reset lastNotified for new notification
+                    // Update task with next occurrence when completing from notification
                     repository.updateRecurringTaskNextOccurrence(id, nextDueDate, currentTime)
-                    Log.d("TaskViewModel", "Task $id updated with next occurrence: $nextDueDate, lastExecutedAt: $currentTime")
+                    Log.d("TaskViewModel", "Task $id updated with next occurrence from notification: $nextDueDate, lastExecutedAt: $currentTime")
                 } else {
                     // End date reached, just update last executed time
                     repository.updateLastExecutedAt(id, currentTime)

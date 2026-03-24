@@ -184,8 +184,8 @@ class MainActivity : AppCompatActivity() {
                 .create()
 
             confirmButton.setOnClickListener {
-                // Update last executed time for recurring task
-                viewModel.executeRecurringTask(task.id)
+                // Mark task as executed from main screen (does NOT recalculate next date)
+                viewModel.completeTaskFromMainScreen(task.id)
                 dialog.dismiss()
             }
 

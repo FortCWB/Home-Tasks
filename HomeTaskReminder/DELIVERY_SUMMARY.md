@@ -428,12 +428,35 @@ This is a **production-ready** Android application with:
 
 The app is fully functional and can be customized, extended, or distributed as needed.
 
+## 🔧 Recent Fixes & Improvements
+
+### ✅ Fixed: Next Planned Date Skipping Occurrences (March 23, 2026)
+
+**Issue**: When clicking "COMPLETE NOW" on a recurring task from the main screen, the next planned date was being incorrectly recalculated, skipping the current scheduled occurrence.
+
+**Scenario**:
+- Task scheduled for 13/04/2026 (every 3 weeks)
+- Click "COMPLETE NOW" → was jumping to 04/05/2026 ✗
+- Now correctly stays at 13/04/2026 ✓
+
+**Root Cause**: Both main-screen and notification completions used the same method which always recalculated the next date.
+
+**Solution**:
+- Created `completeTaskFromMainScreen()` - Only updates completion time, doesn't recalculate next date
+- Kept `executeRecurringTask()` for notification completion (where recalculation is correct)
+- Updated MainActivity to use the appropriate method
+
+**Impact**: Recurring tasks now properly maintain their schedule until the actual scheduled date.
+
+See [NEXT_PLANNED_DATE_BUG_FIX.md](NEXT_PLANNED_DATE_BUG_FIX.md) for complete technical details and testing guide.
+
 ---
 
 **Project Completion Date**: February 13, 2026  
+**Last Updated**: March 23, 2026 (Bug fixes applied)  
 **Total Development Time**: Comprehensive setup  
 **Status**: ✅ Ready for Development & Production  
-**Version**: 1.0
+**Version**: 1.0.1
 
 ## 🎉 Congratulations!
 
