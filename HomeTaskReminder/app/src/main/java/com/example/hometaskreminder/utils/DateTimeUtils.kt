@@ -54,21 +54,19 @@ object DateTimeUtils {
     }
 
     fun addRecurringDays(millis: Long, days: Int): Long {
-        return Instant.ofEpochMilli(millis)
-            .atZone(ZoneId.systemDefault())
-            .toLocalDate()
-            .plusDays(days.toLong())
-            .atStartOfDay(ZoneId.systemDefault())
+        val dateTime = toLocalDateTime(millis)
+        val newDateTime = dateTime.toLocalDate().plusDays(days.toLong())
+            .atTime(dateTime.hour, dateTime.minute, dateTime.second)
+        return newDateTime.atZone(ZoneId.systemDefault())
             .toInstant()
             .toEpochMilli()
     }
 
     fun addRecurringMonths(millis: Long, months: Int): Long {
-        return Instant.ofEpochMilli(millis)
-            .atZone(ZoneId.systemDefault())
-            .toLocalDate()
-            .plusMonths(months.toLong())
-            .atStartOfDay(ZoneId.systemDefault())
+        val dateTime = toLocalDateTime(millis)
+        val newDateTime = dateTime.toLocalDate().plusMonths(months.toLong())
+            .atTime(dateTime.hour, dateTime.minute, dateTime.second)
+        return newDateTime.atZone(ZoneId.systemDefault())
             .toInstant()
             .toEpochMilli()
     }
