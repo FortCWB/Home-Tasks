@@ -348,5 +348,43 @@ Verification:
 
 ---
 
+---
+
+## ✅ Recently Fixed Issues
+
+### ✅ FIXED: Next Planned Date Skips Occurrences on Main Screen "COMPLETE NOW"
+
+**Status:** RESOLVED - March 23, 2026
+
+**Issue:** When clicking "COMPLETE NOW" on a recurring task from the main screen, the next planned date was incorrectly recalculated, skipping the current scheduled occurrence.
+
+**Example Bug Behavior:**
+- Task scheduled for 13/04/2026 (recurring every 3 weeks)
+- Click "COMPLETE NOW" on 23/03
+- Result: Next planned jumped to 04/05/2026 ✗ (WRONG)
+- Expected: Next planned should remain 13/04/2026 ✓
+
+**Root Cause:** Both main-screen and notification completions used the same `executeRecurringTask()` method which always recalculated the next occurrence. This caused unwanted advancement of the schedule.
+
+**Solution Implemented:**
+1. Created new method `completeTaskFromMainScreen()` in TaskViewModel
+   - Only updates `lastExecutedAt` 
+   - Does NOT recalculate `dueDate`
+2. Updated MainActivity to call `completeTaskFromMainScreen()` instead of `executeRecurringTask()`
+3. Kept `executeRecurringTask()` for notification completion (where recalculation is correct)
+
+**Files Modified:**
+- `TaskViewModel.kt` - Added new method, clarified existing method
+- `MainActivity.kt` - Updated "COMPLETE NOW" handler
+
+**Result:**
+- Main screen "COMPLETE NOW" → Updates lastExecutedAt, next planned stays same ✓
+- Notification "COMPLETE" → Recalculates next planned correctly ✓
+
+**Documentation:**
+See [NEXT_PLANNED_DATE_BUG_FIX.md](NEXT_PLANNED_DATE_BUG_FIX.md) for complete details, test cases, and behavior comparison.
+
+---
+
 Created: March 13, 2026
 Reference: CODE_ISSUES_ANALYSIS.md
