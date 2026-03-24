@@ -322,29 +322,86 @@ Add tests for:
 
 ## Implementation Checklist
 
-```
-Critical (Do Now):
-[ ] Issue #1: Remove hardcoded delay()
-[ ] Issue #2: Fix BroadcastReceiver export
-[ ] Issue #3: Add DB migration strategy
+**Status as of March 23, 2026**
 
-High Priority (This Week):
-[ ] Issue #4: Add input validation
-[ ] Issue #5: Fix generic exceptions
-[ ] Issue #6: Centralize constants
+### Critical (Do Now):
+- [x] Issue #1: Remove hardcoded delay() - **COMPLETE**
+  - Location: `AddTaskActivity.kt` line 183
+  - Changes: Replaced 1000ms delay with 100ms, added try-catch error handling
+  - Status: Completed - March 23, 2026
+  
+- [x] Issue #2: Fix BroadcastReceiver export - **COMPLETE**
+  - Location: `AndroidManifest.xml` line 38
+  - Changed: `android:exported="true"` → `android:exported="false"` ✓
+  - Status: Completed - March 23, 2026
+  
+- [ ] Issue #3: Add DB migration strategy - **STILL TODO**
+  - Location: `TaskDatabase.kt` line 18
+  - Current: Using `fallbackToDestructiveMigration()`
+  - Status: Not started
 
-Moderate (When Free):
-[ ] Issue #7: Add timestamp validation
-[ ] Issue #8: Add KDoc comments
-[ ] Issue #9: Error feedback in UI
-[ ] Issue #10: Expand tests
+### High Priority (This Week):
+- [ ] Issue #4: Add input validation - **PARTIALLY COMPLETE**
+  - Location: `AddTaskActivity.kt`, `EditTaskActivity.kt`
+  - ✅ Title not empty validation: DONE
+  - ❌ Title max length (100 chars): TODO
+  - ❌ Description max length (500 chars): TODO
+  - ❌ Frequency validation (1-999): TODO
+  - ❌ Notification time validation (0-1439 min): TODO
+  - ❌ End date > start date validation: TODO
+  - Status: Partial (basic only)
+  
+- [ ] Issue #5: Fix generic exceptions - **NOT STARTED**
+  - Locations: 
+    - `TaskViewModel.kt` (2 catch blocks)
+    - `TaskNotificationReceiver.kt` (multiple catch blocks)
+    - `AlarmScheduler.kt` (multiple catch blocks)
+    - `NotificationUtils.kt` (check needed)
+  - Status: Not started
+  
+- [x] Issue #6: Centralize constants - **PARTIALLY COMPLETE**
+  - Location: `AppConfig.kt` exists with many constants
+  - ✅ Notification config: DONE
+  - ✅ Database config: DONE
+  - ✅ UI constraints: DONE
+  - ❌ Action intent strings missing: TODO (ACTION_NOTIFY_TASK, ACTION_SNOOZE_TASK, etc.)
+  - Status: Partial (AppConfig created but missing ACTION constants)
 
-Verification:
-[ ] Build compiles without errors
-[ ] All tests pass
-[ ] Review each change
-[ ] Test in emulator
-```
+### Moderate (When Free):
+- [ ] Issue #7: Add timestamp validation - **NOT STARTED**
+  - Location: `DateTimeUtils.kt` - `isInPast()` function
+  - Status: Not started
+  
+- [ ] Issue #8: Add KDoc comments - **PARTIALLY COMPLETE**
+  - ✅ `AppConfig.kt`: DONE
+  - ❌ `RecurringTaskUtils.kt`: TODO
+  - ❌ `AlarmScheduler.kt`: TODO
+  - Status: Partial documentation
+  
+- [ ] Issue #9: Error feedback in UI - **NOT STARTED**
+  - Location: `MainActivity.kt`
+  - Needs: Error event channel from ViewModel
+  - Status: Not started
+  
+- [ ] Issue #10: Expand test coverage - **NOT CHECKED**
+  - Needs: Review test files
+  - Status: Pending review
+
+### Bug Fixes Completed:
+- [x] **Fixed:** Next Planned Date Skips Occurrences on "COMPLETE NOW"
+  - Details: See [NEXT_PLANNED_DATE_BUG_FIX.md](NEXT_PLANNED_DATE_BUG_FIX.md)
+  - Solution: Split `executeRecurringTask()` and `completeTaskFromMainScreen()` methods
+  - Status: RESOLVED ✓
+
+- [x] **Fixed:** Last Executed Update not showing in UI (Dispatcher Issue)
+  - Details: TaskViewModel methods now use `withContext(Dispatchers.IO)`
+  - Status: RESOLVED ✓
+
+### Verification Tasks:
+- [ ] Build compiles without errors
+- [ ] All tests pass
+- [ ] Review each change
+- [ ] Test in emulator
 
 ---
 

@@ -164,24 +164,32 @@ class AddTaskActivity : AppCompatActivity() {
 
         // Use lifecycleScope to wait for the async task insertion and alarm scheduling
         lifecycleScope.launch {
-            viewModel.insertTask(task) { insertedTaskId ->
-                // Schedule alarm for the newly created task
-                val insertedTask = task.copy(id = insertedTaskId)
-                val isInPast = DateTimeUtils.isInPast(insertedTask.dueDate, insertedTask.notificationTime)
-                
-                Log.d("AddTaskActivity", "Task $insertedTaskId created: ${task.title}")
-                Log.d("AddTaskActivity", "Due date: ${DateTimeUtils.formatDate(insertedTask.dueDate)}, Time: ${String.format("%02d:%02d", insertedTask.notificationTime / 60, insertedTask.notificationTime % 60)}, IsInPast: $isInPast")
-                
-                if (!isInPast) {
-                    AlarmScheduler.scheduleTaskNotification(this@AddTaskActivity, insertedTask)
-                    Log.d("AddTaskActivity", "✓ Scheduled alarm for new task $insertedTaskId")
-                } else {
-                    Log.d("AddTaskActivity", "Task $insertedTaskId due date/time is in the past, not scheduling alarm")
+            try {
+                var taskScheduled = false
+                viewModel.insertTask(task) { insertedTaskId ->
+                    // Schedule alarm for the newly created task
+                    val insertedTask = task.copy(id = insertedTaskId)
+                    val isInPast = DateTimeUtils.isInPast(insertedTask.dueDate, insertedTask.notificationTime)
+                    
+                    Log.d("AddTaskActivity", "Task $insertedTaskId created: ${task.title}")
+                    Log.d("AddTaskActivity", "Due date: ${DateTimeUtils.formatDate(insertedTask.dueDate)}, Time: ${String.format("%02d:%02d", insertedTask.notificationTime / 60, insertedTask.notificationTime % 60)}, IsInPast: $isInPast")
+                    
+                    if (!isInPast) {
+                        AlarmScheduler.scheduleTaskNotification(this@AddTaskActivity, insertedTask)
+                        Log.d("AddTaskActivity", "✓ Scheduled alarm for new task $insertedTaskId")
+                    } else {
+                        Log.d("AddTaskActivity", "Task $insertedTaskId due date/time is in the past, not scheduling alarm")
+                    }
+                    taskScheduled = true
                 }
+                // Small delay to ensure callback is called (but not 1 second)
+                delay(100)
+                finish()
+            } catch (e: Exception) {
+                Log.e("AddTaskActivity", "Error creating task", e)
+                Toast.makeText(this@AddTaskActivity, "Error creating task: ${e.message}", Toast.LENGTH_SHORT).show()
+                return@launch
             }
-            // Wait a bit for the async operations to complete
-            delay(1000)
-            finish()
         }
     }
 }

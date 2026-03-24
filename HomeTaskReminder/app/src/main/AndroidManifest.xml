@@ -37,7 +37,7 @@
 
         <receiver
             android:name=".worker.TaskNotificationReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="io.hometaskreminder.NOTIFY_TASK" />
