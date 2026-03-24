@@ -2,6 +2,7 @@ package io.hometaskreminder.utils
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 object RecurringTaskUtils {
@@ -24,13 +25,20 @@ object RecurringTaskUtils {
     }
 
     private fun addDays(millis: Long, days: Int): Long {
-        val date = DateTimeUtils.toLocalDate(millis)
+        // Preserve the time of day from the original date
+        val originalDateTime = DateTimeUtils.toLocalDateTime(millis)
+        val hour = originalDateTime.hour
+        val minute = originalDateTime.minute
+        val second = originalDateTime.second
+        
+        val date = originalDateTime.toLocalDate()
         val newDate = date.plusDays(days.toLong())
-        return DateTimeUtils.toMillis(
-            newDate.year,
-            newDate.monthValue,
-            newDate.dayOfMonth
-        )
+        
+        // Create new date with same time of day
+        return newDate.atTime(hour, minute, second)
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
     }
 
     fun isDueForNotification(task: io.hometaskreminder.data.Task): Boolean {
