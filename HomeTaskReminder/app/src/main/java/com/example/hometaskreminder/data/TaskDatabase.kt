@@ -20,6 +20,11 @@ abstract class TaskDatabase : RoomDatabase() {
                     TaskDatabase::class.java,
                     "task_database"
                 )
+                // TODO: Replace with proper migrations before production
+                // Current: Using fallbackToDestructiveMigration() for development only
+                // This wipes the database on schema changes, losing user data.
+                // For production, implement migrations like:
+                // .addMigrations(MIGRATION_2_3, MIGRATION_3_4, ...)
                 .fallbackToDestructiveMigration()
                 .build()
                 INSTANCE = instance

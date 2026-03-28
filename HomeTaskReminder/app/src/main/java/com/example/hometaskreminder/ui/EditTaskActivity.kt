@@ -196,6 +196,22 @@ class EditTaskActivity : AppCompatActivity() {
             return
         }
 
+        if (title.length > 100) {
+            titleEditText.error = "Title must be 100 characters or less"
+            return
+        }
+
+        if (description.length > 500) {
+            descriptionEditText.error = "Description must be 500 characters or less"
+            return
+        }
+
+        val selectedEndDateValue = selectedEndDate
+        if (selectedEndDateValue != null && selectedEndDateValue <= selectedDate) {
+            Toast.makeText(this, "End date must be after start date", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         // Capitalize first letter
         title = title.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
         if (description.isNotEmpty()) {

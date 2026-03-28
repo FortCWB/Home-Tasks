@@ -139,7 +139,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun completeTask(task: Task) {
         if (task.isRecurring) {
-            // Show confirmation dialog for recurring task execution
+            // Show confirmation dialog for recurring task execution with 3 options
             val buttonLayout = android.widget.LinearLayout(this).apply {
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
@@ -149,8 +149,16 @@ class MainActivity : AppCompatActivity() {
                 setPadding(16, 8, 16, 8)
             }
 
-            val confirmButton = android.widget.Button(this).apply {
-                text = "Confirm"
+            val yesButton = android.widget.Button(this).apply {
+                text = "YES"
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+
+            val noButton = android.widget.Button(this).apply {
+                text = "NO"
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
@@ -166,36 +174,44 @@ class MainActivity : AppCompatActivity() {
             }
 
             val cancelButton = android.widget.Button(this).apply {
-                text = "Cancel"
+                text = "CANCEL"
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                 )
             }
 
-            buttonLayout.addView(confirmButton)
+            buttonLayout.addView(yesButton)
+            buttonLayout.addView(noButton)
             buttonLayout.addView(spacer)
             buttonLayout.addView(cancelButton)
 
             val dialog = AlertDialog.Builder(this)
                 .setTitle("Complete Task")
-                .setMessage("Mark this task as executed?")
+                .setMessage("Update the next planned execution according to the current frequency?")
                 .setView(buttonLayout)
                 .create()
 
-            confirmButton.setOnClickListener {
-                // Mark task as executed from main screen (does NOT recalculate next date)
+            yesButton.setOnClickListener {
+                // YES: Update next planned and last executed according to frequency
+                viewModel.executeRecurringTask(task.id)
+                dialog.dismiss()
+            }
+
+            noButton.setOnClickListener {
+                // NO: Update last executed but keep next planned unchanged
                 viewModel.completeTaskFromMainScreen(task.id)
                 dialog.dismiss()
             }
 
             cancelButton.setOnClickListener {
+                // CANCEL: Close dialog without any changes
                 dialog.dismiss()
             }
 
             dialog.show()
         } else {
-            // Cancel alarm when task is completed
+            // Non-recurring task: skip dialog and complete immediately
             AlarmScheduler.cancelTaskNotification(this, task.id)
             viewModel.completeTask(task.id)
         }

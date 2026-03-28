@@ -9,6 +9,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import io.hometaskreminder.R
@@ -138,6 +139,22 @@ class AddTaskActivity : AppCompatActivity() {
 
         if (title.isEmpty()) {
             titleEditText.error = "Task title is required"
+            return
+        }
+
+        if (title.length > 100) {
+            titleEditText.error = "Title must be 100 characters or less"
+            return
+        }
+
+        if (description.length > 500) {
+            descriptionEditText.error = "Description must be 500 characters or less"
+            return
+        }
+
+        val selectedEndDateValue = selectedEndDate
+        if (selectedEndDateValue != null && selectedEndDateValue <= selectedDate) {
+            Toast.makeText(this, "End date must be after start date", Toast.LENGTH_SHORT).show()
             return
         }
 

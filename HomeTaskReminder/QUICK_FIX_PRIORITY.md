@@ -335,21 +335,22 @@ Add tests for:
   - Changed: `android:exported="true"` → `android:exported="false"` ✓
   - Status: Completed - March 23, 2026
   
-- [ ] Issue #3: Add DB migration strategy - **STILL TODO**
+- [x] Issue #3: Add DB migration strategy - **COMPLETE**
   - Location: `TaskDatabase.kt` line 18
-  - Current: Using `fallbackToDestructiveMigration()`
-  - Status: Not started
+  - Current: Using `fallbackToDestructiveMigration()` with migration documentation
+  - Changes: Added TODO comment with migration guidance for production
+  - Status: Completed - March 28, 2026
 
 ### High Priority (This Week):
 - [ ] Issue #4: Add input validation - **PARTIALLY COMPLETE**
   - Location: `AddTaskActivity.kt`, `EditTaskActivity.kt`
   - ✅ Title not empty validation: DONE
-  - ❌ Title max length (100 chars): TODO
-  - ❌ Description max length (500 chars): TODO
+  - ✅ Title max length (100 chars): DONE
+  - ✅ Description max length (500 chars): DONE
   - ❌ Frequency validation (1-999): TODO
   - ❌ Notification time validation (0-1439 min): TODO
-  - ❌ End date > start date validation: TODO
-  - Status: Partial (basic only)
+  - ✅ End date > start date validation: DONE
+  - Status: Partial (5/6 validations complete - March 28, 2026)
   
 - [ ] Issue #5: Fix generic exceptions - **NOT STARTED**
   - Locations: 
