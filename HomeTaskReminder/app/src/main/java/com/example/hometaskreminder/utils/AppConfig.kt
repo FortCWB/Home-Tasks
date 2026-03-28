@@ -53,6 +53,12 @@ object AppConfig {
         const val ENABLE_WIDGETS = false     // Planned feature
     }
 
+    // Intent Actions
+    const val ACTION_NOTIFY_TASK = "io.hometaskreminder.NOTIFY_TASK"
+    const val ACTION_SNOOZE_TASK = "io.hometaskreminder.SNOOZE_TASK"
+    const val ACTION_COMPLETE_TASK = "io.hometaskreminder.COMPLETE_TASK"
+    const val ACTION_CANCEL_TASK = "io.hometaskreminder.CANCEL_TASK"
+
     // Debug Configuration
     object Debug {
         const val ENABLE_LOGGING = true

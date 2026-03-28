@@ -212,6 +212,17 @@ class EditTaskActivity : AppCompatActivity() {
             return
         }
 
+        val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1
+        if (frequency <= 0 || frequency > 999) {
+            Toast.makeText(this, "Invalid frequency", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (notificationTime < 0 || notificationTime >= 1440) {
+            Toast.makeText(this, "Invalid notification time", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         // Capitalize first letter
         title = title.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
         if (description.isNotEmpty()) {
@@ -266,8 +277,9 @@ class EditTaskActivity : AppCompatActivity() {
                 recurringEndDate = endDate,
                 // Reset completion so a rescheduled task becomes active again
                 isCompleted = if (schedulingChanged) false else (originalTask?.isCompleted ?: false),
-                // Reset lastExecutedAt so next occurrence is calculated from dueDate, not stale data
-                lastExecutedAt = if (schedulingChanged) 0 else (originalTask?.lastExecutedAt ?: 0),
+                // Only reset lastExecutedAt if the dueDate itself changed, not just recurring settings
+                // This preserves the execution history when only updating frequency or other settings
+                lastExecutedAt = if (dueDateChanged) 0 else (originalTask?.lastExecutedAt ?: 0),
                 // Reset lastNotified so a fresh notification fires on the new schedule
                 lastNotified = if (schedulingChanged) 0 else (originalTask?.lastNotified ?: 0),
                 snoozeUntil = 0, // Always reset snooze status

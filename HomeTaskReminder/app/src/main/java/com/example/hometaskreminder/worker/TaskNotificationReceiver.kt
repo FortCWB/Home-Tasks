@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import io.hometaskreminder.data.TaskDatabase
 import io.hometaskreminder.utils.AlarmScheduler
+import io.hometaskreminder.utils.AppConfig
 import io.hometaskreminder.utils.NotificationUtils
 import io.hometaskreminder.utils.RecurringTaskUtils
 import kotlinx.coroutines.CoroutineScope
@@ -38,8 +39,12 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                 }
                             }
                         }
+                    } catch (e: IllegalStateException) {
+                        Log.e("TaskNotificationReceiver", "Database error rescheduling alarms after boot", e)
+                    } catch (e: SecurityException) {
+                        Log.e("TaskNotificationReceiver", "Permission denied rescheduling alarms after boot", e)
                     } catch (e: Exception) {
-                        Log.e("TaskNotificationReceiver", "Error rescheduling alarms after boot", e)
+                        Log.e("TaskNotificationReceiver", "Unexpected error rescheduling alarms after boot", e)
                     } finally {
                         result.finish()
                     }
@@ -49,7 +54,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
         
         // Handle snooze action from notification
-        if (intent?.action == "io.hometaskreminder.SNOOZE_TASK") {
+        if (intent?.action == AppConfig.ACTION_SNOOZE_TASK) {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0) {
                 context?.let {
@@ -73,7 +78,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
 
         // Handle complete action from notification
-        if (intent?.action == "io.hometaskreminder.COMPLETE_TASK") {
+        if (intent?.action == AppConfig.ACTION_COMPLETE_TASK) {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0) {
                 context?.let {
@@ -122,8 +127,12 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                             } else {
                                 Log.w("TaskNotificationReceiver", "Task $taskId not found in database")
                             }
+                        } catch (e: IllegalStateException) {
+                            Log.e("TaskNotificationReceiver", "Database error handling COMPLETE_TASK for task $taskId", e)
+                        } catch (e: SecurityException) {
+                            Log.e("TaskNotificationReceiver", "Permission denied handling COMPLETE_TASK for task $taskId", e)
                         } catch (e: Exception) {
-                            Log.e("TaskNotificationReceiver", "Error handling COMPLETE_TASK for task $taskId", e)
+                            Log.e("TaskNotificationReceiver", "Unexpected error handling COMPLETE_TASK for task $taskId", e)
                         }
                     }
                 }
@@ -132,7 +141,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
 
         // Handle cancel action from notification
-        if (intent?.action == "io.hometaskreminder.CANCEL_TASK") {
+        if (intent?.action == AppConfig.ACTION_CANCEL_TASK) {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             if (taskId > 0) {
                 context?.let {
@@ -146,7 +155,7 @@ class TaskNotificationReceiver : BroadcastReceiver() {
         }
 
         // Handle alarm-based notification
-        if (intent?.action == "io.hometaskreminder.NOTIFY_TASK") {
+        if (intent?.action == AppConfig.ACTION_NOTIFY_TASK) {
             val taskId = intent.getLongExtra("TASK_ID", -1)
             Log.d("TaskNotificationReceiver", "NOTIFY_TASK intent received for task $taskId")
             if (taskId > 0 && context != null) {
@@ -186,9 +195,11 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                 )
                                 database.taskDao().updateLastNotified(task.id, currentTime)
                                 Log.d("TaskNotificationReceiver", "  ✓ Notification shown for task: ${task.title}")
+                            } catch (e: SecurityException) {
+                                Log.e("TaskNotificationReceiver", "  ✗ Permission denied showing notification for task ${task.id}: ${e.message}", e)
+                                // Permission missing, logging for diagnostics
                             } catch (e: Exception) {
                                 Log.e("TaskNotificationReceiver", "  ✗ Failed to show notification for task ${task.id}: ${e.message}", e)
-                                // Permission might be missing, but we've already logged it
                                 // The TaskReminderApp will handle requesting permission on next startup
                             }
                         } else {
@@ -198,8 +209,12 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                 Log.d("TaskNotificationReceiver", "Task $taskId is already completed")
                             }
                         }
+                    } catch (e: IllegalStateException) {
+                        Log.e("TaskNotificationReceiver", "Database error handling NOTIFY_TASK for task $taskId", e)
+                    } catch (e: SecurityException) {
+                        Log.e("TaskNotificationReceiver", "Permission denied handling NOTIFY_TASK for task $taskId", e)
                     } catch (e: Exception) {
-                        Log.e("TaskNotificationReceiver", "Error handling NOTIFY_TASK for task $taskId", e)
+                        Log.e("TaskNotificationReceiver", "Unexpected error handling NOTIFY_TASK for task $taskId", e)
                     }
                 }
             }

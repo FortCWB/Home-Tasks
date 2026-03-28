@@ -12,15 +12,13 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import io.hometaskreminder.MainActivity
 import io.hometaskreminder.R
+import io.hometaskreminder.utils.AppConfig
 import io.hometaskreminder.worker.TaskNotificationReceiver
 
 object NotificationUtils {
     private const val CHANNEL_ID = "task_reminder_v2"
     private const val CHANNEL_ID_LEGACY = "task_reminder"
     private const val CHANNEL_NAME = "Task Reminders"
-    private const val SNOOZE_ACTION = "io.hometaskreminder.SNOOZE_TASK"
-    private const val COMPLETE_ACTION = "io.hometaskreminder.COMPLETE_TASK"
-    private const val CANCEL_ACTION = "io.hometaskreminder.CANCEL_TASK"
     private const val TAG = "NotificationUtils"
 
     fun createNotificationChannel(context: Context) {
@@ -85,7 +83,7 @@ object NotificationUtils {
 
             // Snooze action intent
             val snoozeIntent = Intent(context, TaskNotificationReceiver::class.java).apply {
-                action = SNOOZE_ACTION
+                action = AppConfig.ACTION_SNOOZE_TASK
                 putExtra("TASK_ID", taskId)
             }
 
@@ -98,7 +96,7 @@ object NotificationUtils {
 
             // Complete action intent
             val completeIntent = Intent(context, TaskNotificationReceiver::class.java).apply {
-                action = COMPLETE_ACTION
+                action = AppConfig.ACTION_COMPLETE_TASK
                 putExtra("TASK_ID", taskId)
             }
 
@@ -111,7 +109,7 @@ object NotificationUtils {
 
             // Cancel action intent
             val cancelIntent = Intent(context, TaskNotificationReceiver::class.java).apply {
-                action = CANCEL_ACTION
+                action = AppConfig.ACTION_CANCEL_TASK
                 putExtra("TASK_ID", taskId)
             }
 

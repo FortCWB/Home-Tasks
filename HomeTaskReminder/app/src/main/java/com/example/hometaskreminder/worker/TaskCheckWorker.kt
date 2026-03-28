@@ -147,6 +147,8 @@ class TaskCheckWorker(
                         taskDao.updateLastNotified(task.id, currentTime)
                         Log.d("TaskCheckWorker", "  ✓ Notification sent successfully")
                         notificationCount++
+                    } catch (e: SecurityException) {
+                        Log.e("TaskCheckWorker", "  ✗ Permission denied showing notification: ${e.message}", e)
                     } catch (e: Exception) {
                         Log.e("TaskCheckWorker", "  ✗ Error showing notification: ${e.message}", e)
                     }
@@ -158,8 +160,14 @@ class TaskCheckWorker(
             Log.d("TaskCheckWorker", "=== CHECK COMPLETE ===")
             Log.d("TaskCheckWorker", "Notifications sent: $notificationCount")
             Result.success()
+        } catch (e: IllegalStateException) {
+            Log.e("TaskCheckWorker", "Database error checking tasks: ${e.message}", e)
+            Result.retry()
+        } catch (e: SecurityException) {
+            Log.e("TaskCheckWorker", "Permission denied checking tasks: ${e.message}", e)
+            Result.retry()
         } catch (e: Exception) {
-            Log.e("TaskCheckWorker", "Error checking tasks: ${e.message}", e)
+            Log.e("TaskCheckWorker", "Unexpected error checking tasks: ${e.message}", e)
             Result.retry()
         }
     }
