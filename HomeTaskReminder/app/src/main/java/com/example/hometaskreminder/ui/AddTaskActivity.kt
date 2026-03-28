@@ -175,7 +175,6 @@ class AddTaskActivity : AppCompatActivity() {
             description = description.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
         }
 
-        val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1
         val frequencyUnit = frequencyUnitSpinner.selectedItem?.toString() ?: "DAYS"
         val endDate = if (isRecurring && !indefiniteCheckBox.isChecked) selectedEndDate else null
 
