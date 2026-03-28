@@ -6,6 +6,16 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 object RecurringTaskUtils {
+    /**
+     * Calculates the next due date for a recurring task.
+     *
+     * @param currentDueDate Current due date in milliseconds since epoch
+     * @param frequency How many units between occurrences (must be positive)
+     * @param unit Time unit between occurrences: "DAYS", "WEEKS", "MONTHS", or "YEARS"
+     * @param endDate Optional end date in milliseconds; if next date exceeds this, returns null
+     * @return Next due date in milliseconds since epoch, or null if recurring should end or unit is invalid
+     * @throws IllegalArgumentException if frequency is invalid or unit is unknown
+     */
     fun calculateNextDueDate(
         currentDueDate: Long,
         frequency: Int,
@@ -41,16 +51,40 @@ object RecurringTaskUtils {
             .toEpochMilli()
     }
 
+    /**
+     * Determines if a task is due for notification.
+     *
+     * A task is due for notification when:
+     * - The current time has passed the task's due date
+     * - The snooze period (if any) has expired
+     * - The task has not been completed
+     *
+     * @param task The task to check
+     * @return true if the task should trigger a notification, false otherwise
+     */
     fun isDueForNotification(task: io.hometaskreminder.data.Task): Boolean {
         val now = System.currentTimeMillis()
         return task.dueDate <= now && task.snoozeUntil <= now && !task.isCompleted
     }
 
+    /**
+     * Gets the next occurrence date for a recurring task.
+     *
+     * @param task The task to get the next occurrence for
+     * @return Next occurrence date in milliseconds since epoch, or null if the task is not recurring or recurrence has ended
+     */
     fun getNextOccurrenceDate(task: io.hometaskreminder.data.Task): Long? {
         if (!task.isRecurring) return null
         return calculateNextDueDate(task.dueDate, task.recurringFrequency, task.recurringUnit, task.recurringEndDate)
     }
 
+    /**
+     * Generates a human-readable description of a recurring task's frequency.
+     *
+     * @param frequency How many units between occurrences
+     * @param unit Time unit: "DAYS", "WEEKS", "MONTHS", or "YEARS"
+     * @return User-friendly description, e.g., "Every 3 weeks" or "Every 1 day"
+     */
     fun getRecurringDescription(frequency: Int, unit: String): String {
         val unitName = when (unit) {
             "DAYS" -> if (frequency == 1) "day" else "days"

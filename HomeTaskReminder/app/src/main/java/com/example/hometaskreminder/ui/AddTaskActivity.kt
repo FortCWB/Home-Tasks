@@ -158,6 +158,17 @@ class AddTaskActivity : AppCompatActivity() {
             return
         }
 
+        val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1
+        if (frequency <= 0 || frequency > 999) {
+            Toast.makeText(this, "Invalid frequency", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (notificationTime < 0 || notificationTime >= 1440) {
+            Toast.makeText(this, "Invalid notification time", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         // Capitalize first letter
         title = title.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
         if (description.isNotEmpty()) {

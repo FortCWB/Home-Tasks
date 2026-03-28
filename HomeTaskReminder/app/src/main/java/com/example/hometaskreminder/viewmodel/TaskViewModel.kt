@@ -9,13 +9,19 @@ import io.hometaskreminder.data.TaskDatabase
 import io.hometaskreminder.data.TaskRepository
 import io.hometaskreminder.utils.RecurringTaskUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class TaskViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: TaskRepository
     val allTasks: Flow<List<Task>>
+
+    // Error event channel for communicating errors to the UI
+    private val _errorEvent = Channel<String>()
+    val errorEvent: Flow<String> = _errorEvent.receiveAsFlow()
 
     init {
         val taskDao = TaskDatabase.getDatabase(application).taskDao()
@@ -47,8 +53,13 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun completeTask(id: Long) = viewModelScope.launch {
-        withContext(Dispatchers.IO) {
-            repository.completeTask(id)
+        try {
+            withContext(Dispatchers.IO) {
+                repository.completeTask(id)
+            }
+        } catch (e: Exception) {
+            _errorEvent.send("Failed to complete task: ${e.message}")
+            Log.e("TaskViewModel", "Error completing task $id", e)
         }
     }
 
@@ -67,8 +78,12 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 repository.updateLastExecutedAt(id, currentTime)
                 Log.d("TaskViewModel", "Task $id marked as executed from main screen, lastExecutedAt: $currentTime")
             }
+        } catch (e: IllegalStateException) {
+            _errorEvent.send("Database error marking task as executed: ${e.message}")
+            Log.e("TaskViewModel", "Database error marking task as executed", e)
         } catch (e: Exception) {
-            Log.e("TaskViewModel", "Error marking task as executed", e)
+            _errorEvent.send("Unexpected error marking task as executed: ${e.message}")
+            Log.e("TaskViewModel", "Unexpected error marking task as executed", e)
         }
     }
 
@@ -98,8 +113,12 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                     Log.d("TaskViewModel", "Task $id recurring end date reached, lastExecutedAt: $currentTime")
                 }
             }
+        } catch (e: IllegalStateException) {
+            _errorEvent.send("Database error executing recurring task: ${e.message}")
+            Log.e("TaskViewModel", "Database error executing recurring task", e)
         } catch (e: Exception) {
-            Log.e("TaskViewModel", "Error executing recurring task", e)
+            _errorEvent.send("Unexpected error executing recurring task: ${e.message}")
+            Log.e("TaskViewModel", "Unexpected error executing recurring task", e)
         }
     }
 }

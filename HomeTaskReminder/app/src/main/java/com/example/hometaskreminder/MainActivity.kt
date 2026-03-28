@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -69,6 +70,16 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             viewModel.allTasks.collect { tasks ->
                 taskAdapter.submitList(tasks)
+            }
+        }
+
+        observeErrors()
+    }
+
+    private fun observeErrors() {
+        lifecycleScope.launch {
+            viewModel.errorEvent.collect { error ->
+                Toast.makeText(this@MainActivity, error, Toast.LENGTH_LONG).show()
             }
         }
     }

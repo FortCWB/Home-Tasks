@@ -78,6 +78,9 @@ object DateTimeUtils {
     }
 
     fun isInPast(dateMillis: Long, notificationTimeMinutes: Int): Boolean {
+        require(notificationTimeMinutes in 0..1439) {
+            "Notification time must be 0-1439 minutes, got: $notificationTimeMinutes"
+        }
         val localDate = toLocalDate(dateMillis)
         val hours = notificationTimeMinutes / 60
         val minutes = notificationTimeMinutes % 60
