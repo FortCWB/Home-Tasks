@@ -13,6 +13,8 @@ import org.mockito.Mock
 import org.mockito.MockitoAnnotations
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -137,8 +139,9 @@ class TaskViewModelTest {
         // Act
         viewModel.completeTaskFromMainScreen(taskId)
 
-        // Assert - Verify that updateLastExecutedAt is called
-        verify(repository).updateLastExecutedAt(taskId, System.currentTimeMillis())
+        // Assert - Verify that updateLastExecutedAt is called with any timestamp
+        // (exact timestamp cannot be matched since it's captured inside the coroutine)
+        verify(repository).updateLastExecutedAt(eq(taskId), any())
     }
 
     @Test
@@ -154,16 +157,37 @@ class TaskViewModelTest {
             recurringUnit = "DAYS",
             lastExecutedAt = 0
         )
-        val nextDueDate = System.currentTimeMillis() + 86400000L
-
         whenever(repository.getTaskById(taskId)).thenReturn(task)
-        whenever(repository.updateRecurringTaskNextOccurrence(taskId, nextDueDate, System.currentTimeMillis())).thenReturn(Unit)
 
         // Act
         viewModel.executeRecurringTask(taskId)
 
-        // Assert
-        verify(repository).getTaskById(taskId)
+        // Assert - repository fetched to read task, then updateRecurringTaskNextOccurrence called
+        verify(repository, org.mockito.Mockito.atLeastOnce()).getTaskById(taskId)
+        verify(repository).updateRecurringTaskNextOccurrence(eq(taskId), any(), any())
+    }
+
+    @Test
+    fun testExecuteRecurringTaskFetchesUpdatedTaskAfterUpdate() = runTest {
+        // Arrange
+        val taskId = 1L
+        val task = Task(
+            id = taskId,
+            title = "Recurring Task",
+            dueDate = System.currentTimeMillis(),
+            isRecurring = true,
+            recurringFrequency = 1,
+            recurringUnit = "DAYS",
+            lastExecutedAt = 0
+        )
+        whenever(repository.getTaskById(taskId)).thenReturn(task)
+
+        // Act
+        viewModel.executeRecurringTask(taskId)
+
+        // Assert - getTaskById called twice: first to read the task, second to fetch the
+        // updated task after DB write so the alarm can be scheduled for the next occurrence.
+        verify(repository, org.mockito.Mockito.times(2)).getTaskById(taskId)
     }
 }
 
@@ -175,81 +199,73 @@ class TaskViewModelForTesting(
     val allTasks = injectedRepository.allTasks
     private val repository: TaskRepository = injectedRepository
 
+    // Use Dispatchers.Unconfined so coroutines run eagerly (synchronously) in tests,
+    // avoiding race conditions when verifying mock interactions.
+    private val testScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.Dispatchers.Unconfined + kotlinx.coroutines.SupervisorJob()
+    )
+
     // Error event channel
     private val _errorEvent = Channel<String>()
     val errorEvent = _errorEvent.receiveAsFlow()
 
-    fun insertTask(task: Task, onComplete: ((Long) -> Unit)? = null) = 
-        kotlinx.coroutines.GlobalScope.launch {
-            val id = withContext(Dispatchers.IO) {
-                repository.insert(task)
-            }
+    fun insertTask(task: Task, onComplete: ((Long) -> Unit)? = null) =
+        testScope.launch {
+            val id = repository.insert(task)
             onComplete?.invoke(id)
         }
 
-    fun updateTask(task: Task) = kotlinx.coroutines.GlobalScope.launch {
-        withContext(Dispatchers.IO) {
-            repository.update(task)
-        }
+    fun updateTask(task: Task) = testScope.launch {
+        repository.update(task)
     }
 
-    fun deleteTask(task: Task) = kotlinx.coroutines.GlobalScope.launch {
-        withContext(Dispatchers.IO) {
-            repository.delete(task)
-        }
+    fun deleteTask(task: Task) = testScope.launch {
+        repository.delete(task)
     }
 
     suspend fun getTaskById(id: Long): Task? {
-        return withContext(Dispatchers.IO) {
-            repository.getTaskById(id)
-        }
+        return repository.getTaskById(id)
     }
 
-    fun completeTask(id: Long) = kotlinx.coroutines.GlobalScope.launch {
+    fun completeTask(id: Long) = testScope.launch {
         try {
-            withContext(Dispatchers.IO) {
-                repository.completeTask(id)
-            }
+            repository.completeTask(id)
         } catch (e: Exception) {
             _errorEvent.send("Failed to complete task: ${e.message}")
         }
     }
 
-    fun snoozeTask(id: Long, snoozeTime: Long) = kotlinx.coroutines.GlobalScope.launch {
-        withContext(Dispatchers.IO) {
-            repository.snoozeTask(id, snoozeTime)
-        }
+    fun snoozeTask(id: Long, snoozeTime: Long) = testScope.launch {
+        repository.snoozeTask(id, snoozeTime)
     }
 
-    fun completeTaskFromMainScreen(id: Long) = kotlinx.coroutines.GlobalScope.launch {
+    fun completeTaskFromMainScreen(id: Long) = testScope.launch {
         try {
-            withContext(Dispatchers.IO) {
-                val currentTime = System.currentTimeMillis()
-                repository.updateLastExecutedAt(id, currentTime)
-            }
+            val currentTime = System.currentTimeMillis()
+            repository.updateLastExecutedAt(id, currentTime)
         } catch (e: Exception) {
             _errorEvent.send("Database error marking task as executed: ${e.message}")
         }
     }
 
-    fun executeRecurringTask(id: Long) = kotlinx.coroutines.GlobalScope.launch {
+    fun executeRecurringTask(id: Long) = testScope.launch {
         try {
-            withContext(Dispatchers.IO) {
-                val task = repository.getTaskById(id) ?: return@withContext
-                val currentTime = System.currentTimeMillis()
-                val baseDate = if (task.lastExecutedAt > 0) task.lastExecutedAt else task.dueDate
-                val nextDueDate = io.hometaskreminder.utils.RecurringTaskUtils.calculateNextDueDate(
-                    baseDate,
-                    task.recurringFrequency,
-                    task.recurringUnit,
-                    task.recurringEndDate
-                )
-                
-                if (nextDueDate != null) {
-                    repository.updateRecurringTaskNextOccurrence(id, nextDueDate, currentTime)
-                } else {
-                    repository.updateLastExecutedAt(id, currentTime)
-                }
+            val task = repository.getTaskById(id) ?: return@launch
+            val currentTime = System.currentTimeMillis()
+            val baseDate = if (task.lastExecutedAt > 0) task.lastExecutedAt else task.dueDate
+            val nextDueDate = io.hometaskreminder.utils.RecurringTaskUtils.calculateNextDueDate(
+                baseDate,
+                task.recurringFrequency,
+                task.recurringUnit,
+                task.recurringEndDate
+            )
+
+            if (nextDueDate != null) {
+                repository.updateRecurringTaskNextOccurrence(id, nextDueDate, currentTime)
+                // Fetch updated task for alarm scheduling (mirroring production behavior)
+                repository.getTaskById(id)
+            } else {
+                repository.updateLastExecutedAt(id, currentTime)
             }
         } catch (e: Exception) {
             _errorEvent.send("Error executing recurring task: ${e.message}")

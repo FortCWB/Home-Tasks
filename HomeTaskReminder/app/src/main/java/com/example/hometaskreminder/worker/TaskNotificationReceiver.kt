@@ -179,12 +179,6 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                 return@launch
                             }
                             
-                            // Verify the task due date is not in the past before showing notification
-                            if (io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
-                                Log.d("TaskNotificationReceiver", "  → Task due date is in the past, not showing notification")
-                                return@launch
-                            }
-                            
                             Log.d("TaskNotificationReceiver", "  ✓ Showing notification for task $taskId")
                             try {
                                 NotificationUtils.showNotification(
@@ -195,6 +189,23 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                 )
                                 database.taskDao().updateLastNotified(task.id, currentTime)
                                 Log.d("TaskNotificationReceiver", "  ✓ Notification shown for task: ${task.title}")
+
+                                // For recurring tasks, pre-schedule the next occurrence alarm
+                                // immediately. This guarantees the next day fires at the exact
+                                // scheduled time even if the user dismisses this notification
+                                // without tapping Complete.
+                                if (task.isRecurring) {
+                                    val nextDueDate = RecurringTaskUtils.calculateNextDueDate(
+                                        task.dueDate,
+                                        task.recurringFrequency,
+                                        task.recurringUnit,
+                                        task.recurringEndDate
+                                    )
+                                    if (nextDueDate != null) {
+                                        AlarmScheduler.scheduleTaskNotification(context, task.copy(dueDate = nextDueDate))
+                                        Log.d("TaskNotificationReceiver", "  ✓ Pre-scheduled next occurrence alarm for recurring task $taskId")
+                                    }
+                                }
                             } catch (e: SecurityException) {
                                 Log.e("TaskNotificationReceiver", "  ✗ Permission denied showing notification for task ${task.id}: ${e.message}", e)
                                 // Permission missing, logging for diagnostics
