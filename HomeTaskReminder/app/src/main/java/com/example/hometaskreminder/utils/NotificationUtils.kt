@@ -150,9 +150,9 @@ object NotificationUtils {
                 Log.d(TAG, "✓ Notification shown for task $taskId: $title (Android < 13)")
             }
         } catch (e: SecurityException) {
-            Log.e(TAG, "SecurityException: Cannot show notification for task $taskId. POST_NOTIFICATIONS permission may not be granted.", e)
+            try { Log.e(TAG, "SecurityException: Cannot show notification for task $taskId. POST_NOTIFICATIONS permission may not be granted.", e) } catch (_: Exception) {}
         } catch (e: Exception) {
-            Log.e(TAG, "Error showing notification for task $taskId: ${e.message}", e)
+            try { Log.e(TAG, "Error showing notification for task $taskId: ${e.message}", e) } catch (_: Exception) {}
         }
     }
 }

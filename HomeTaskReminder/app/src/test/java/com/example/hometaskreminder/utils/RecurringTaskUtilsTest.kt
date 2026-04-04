@@ -25,7 +25,7 @@ class RecurringTaskUtilsTest {
     @Test
     fun testRecurringTaskRespectsEndDate() {
         val baseDate = DateTimeUtils.toMillis(2026, 2, 13)
-        val endDate = DateTimeUtils.toMillis(2026, 2, 20)
+        val endDate = DateTimeUtils.toMillis(2026, 2, 18)  // Feb 18
         
         // Next date is 3 days later (2026-02-16) which is before end date
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
@@ -34,16 +34,16 @@ class RecurringTaskUtilsTest {
             "DAYS", 
             endDate
         )
-        assertNotNull(nextDate)
+        assertNotNull(nextDate)  // Feb 13 + 3 = Feb 16 < Feb 18 → not null
         
-        // Trying to add 3 more days would exceed end date
+        // Adding 3 more days from Feb 16 gives Feb 19, which exceeds the end date Feb 18
         val thenDate = RecurringTaskUtils.calculateNextDueDate(
             nextDate!!, 
             3, 
             "DAYS", 
             endDate
         )
-        assertNull(thenDate)  // Should be null because it exceeds end date
+        assertNull(thenDate)  // Feb 16 + 3 = Feb 19 > Feb 18 → should be null
     }
 
     @Test

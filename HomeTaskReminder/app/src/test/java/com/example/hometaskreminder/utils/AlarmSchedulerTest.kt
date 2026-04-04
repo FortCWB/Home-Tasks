@@ -77,10 +77,10 @@ class AlarmSchedulerTest {
 
             // Act
             AlarmScheduler.scheduleTaskNotification(context, task)
-
-            // Assert
-            verify(context).getSystemService(Context.ALARM_SERVICE)
         }
+
+        // Assert - getSystemService called once per scheduleTaskNotification call
+        verify(context, org.mockito.Mockito.times(notificationTimes.size)).getSystemService(Context.ALARM_SERVICE)
     }
 
     @Test
@@ -201,5 +201,31 @@ class AlarmSchedulerTest {
 
         // Assert - Should use FLAG_UPDATE_CURRENT which overwrites the previous alarm
         verify(context, org.mockito.Mockito.times(2)).getSystemService(Context.ALARM_SERVICE)
+    }
+
+    @Test
+    fun testScheduleSnoozeAlarm() {
+        // Arrange
+        val taskId = 1L
+        val snoozeUntilMillis = System.currentTimeMillis() + (15 * 60 * 1000L) // 15 minutes
+
+        // Act
+        AlarmScheduler.scheduleSnoozeAlarm(context, taskId, snoozeUntilMillis)
+
+        // Assert
+        verify(context).getSystemService(Context.ALARM_SERVICE)
+    }
+
+    @Test
+    fun testScheduleSnoozeAlarmZeroDuration() {
+        // Arrange - snooze until "now" (edge case)
+        val taskId = 1L
+        val snoozeUntilMillis = System.currentTimeMillis()
+
+        // Act
+        AlarmScheduler.scheduleSnoozeAlarm(context, taskId, snoozeUntilMillis)
+
+        // Assert - should still attempt to access alarm service
+        verify(context).getSystemService(Context.ALARM_SERVICE)
     }
 }

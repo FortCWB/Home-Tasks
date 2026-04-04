@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import io.hometaskreminder.data.Task
 import io.hometaskreminder.data.TaskDatabase
 import io.hometaskreminder.data.TaskRepository
+import io.hometaskreminder.utils.AlarmScheduler
 import io.hometaskreminder.utils.RecurringTaskUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -106,6 +107,12 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 if (nextDueDate != null) {
                     // Update task with next occurrence when completing from notification
                     repository.updateRecurringTaskNextOccurrence(id, nextDueDate, currentTime)
+                    // Schedule exact alarm for next occurrence so it fires at the precise
+                    // scheduled time without relying on the 15-min polling worker.
+                    val updatedTask = repository.getTaskById(id)
+                    if (updatedTask != null) {
+                        AlarmScheduler.scheduleTaskNotification(getApplication(), updatedTask)
+                    }
                     Log.d("TaskViewModel", "Task $id updated with next occurrence from notification: $nextDueDate, lastExecutedAt: $currentTime")
                 } else {
                     // End date reached, just update last executed time
