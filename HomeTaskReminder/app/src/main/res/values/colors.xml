@@ -22,4 +22,5 @@
     <color name="card_background">@color/surface</color>
     <color name="text_primary">@color/on_surface</color>
     <color name="text_secondary">#757575</color>
+    <color name="notification_bg">@color/primary</color>
 </resources>

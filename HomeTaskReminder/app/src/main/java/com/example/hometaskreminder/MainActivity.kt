@@ -205,12 +205,14 @@ class MainActivity : AppCompatActivity() {
 
             yesButton.setOnClickListener {
                 // YES: Update next planned and last executed according to frequency
+                NotificationUtils.dismissTaskNotification(this@MainActivity, task.id)
                 viewModel.executeRecurringTask(task.id)
                 dialog.dismiss()
             }
 
             noButton.setOnClickListener {
                 // NO: Update last executed but keep next planned unchanged
+                NotificationUtils.dismissTaskNotification(this@MainActivity, task.id)
                 viewModel.completeTaskFromMainScreen(task.id)
                 dialog.dismiss()
             }

@@ -245,9 +245,12 @@ class EditTaskActivity : AppCompatActivity() {
                 originalTask?.recurringUnit != frequencyUnit ||
                 originalTask?.recurringEndDate != endDate
 
+            // Determine if the notification time changed
+            val notificationTimeChanged = originalTask?.notificationTime != notificationTime
+
             // If scheduling changed, reset execution tracking so recurrence is recalculated
             // from the new dueDate rather than stale lastExecutedAt
-            val schedulingChanged = dueDateChanged || recurringSettingsChanged
+            val schedulingChanged = dueDateChanged || recurringSettingsChanged || notificationTimeChanged
 
             // When only recurring settings change (not the due date), recalculate next occurrence
             // from today using the new frequency
