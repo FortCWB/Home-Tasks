@@ -106,11 +106,16 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                                     if (nextDueDate != null) {
                                         // Update task with next occurrence and reset lastNotified
                                         database.taskDao().updateRecurringTaskNextOccurrence(taskId, nextDueDate, currentTime)
-                                        // Reschedule the alarm for the next occurrence
-                                        val updatedTask = database.taskDao().getTaskById(taskId)
-                                        if (updatedTask != null) {
-                                            AlarmScheduler.scheduleTaskNotification(it, updatedTask)
-                                        }
+                                        
+                                        // Create updated task object with new dueDate without re-reading from DB.
+                                        // This avoids race condition where getTaskById() would read before write is committed.
+                                        val updatedTask = task.copy(
+                                            dueDate = nextDueDate,
+                                            lastExecutedAt = currentTime,
+                                            lastNotified = 0,
+                                            snoozeUntil = 0
+                                        )
+                                        AlarmScheduler.scheduleTaskNotification(it, updatedTask)
                                         Log.d("TaskNotificationReceiver", "Task $taskId updated with next occurrence: $nextDueDate")
                                     } else {
                                         // End date reached, just update last executed time

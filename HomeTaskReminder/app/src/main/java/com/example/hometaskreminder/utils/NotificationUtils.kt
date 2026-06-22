@@ -155,4 +155,23 @@ object NotificationUtils {
             try { Log.e(TAG, "Error showing notification for task $taskId: ${e.message}", e) } catch (_: Exception) {}
         }
     }
+
+    /**
+     * Dismisses a previously shown task notification.
+     *
+     * Removes the notification from the notification bar. This should be called when a task
+     * is completed to remove its notification from the user's notification drawer.
+     *
+     * @param context Android context for accessing the NotificationManager
+     * @param taskId The ID of the task whose notification should be dismissed
+     */
+    fun dismissTaskNotification(context: Context, taskId: Long) {
+        try {
+            val notificationManager = context.getSystemService(NotificationManager::class.java)
+            notificationManager?.cancel(taskId.toInt())
+            Log.d(TAG, "✓ Dismissed notification for task $taskId")
+        } catch (e: Exception) {
+            try { Log.e(TAG, "Error dismissing notification for task $taskId: ${e.message}", e) } catch (_: Exception) {}
+        }
+    }
 }

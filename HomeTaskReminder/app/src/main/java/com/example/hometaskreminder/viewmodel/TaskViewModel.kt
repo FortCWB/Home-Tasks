@@ -107,12 +107,17 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 if (nextDueDate != null) {
                     // Update task with next occurrence when completing from notification
                     repository.updateRecurringTaskNextOccurrence(id, nextDueDate, currentTime)
-                    // Schedule exact alarm for next occurrence so it fires at the precise
-                    // scheduled time without relying on the 15-min polling worker.
-                    val updatedTask = repository.getTaskById(id)
-                    if (updatedTask != null) {
-                        AlarmScheduler.scheduleTaskNotification(getApplication(), updatedTask)
-                    }
+                    
+                    // Create updated task object with new dueDate without re-reading from DB.
+                    // This avoids race condition where getTaskById() would read before write is committed.
+                    // We already have the task and the new dueDate, so we can create an updated copy.
+                    val updatedTask = task.copy(
+                        dueDate = nextDueDate,
+                        lastExecutedAt = currentTime,
+                        lastNotified = 0,
+                        snoozeUntil = 0
+                    )
+                    AlarmScheduler.scheduleTaskNotification(getApplication(), updatedTask)
                     Log.d("TaskViewModel", "Task $id updated with next occurrence from notification: $nextDueDate, lastExecutedAt: $currentTime")
                 } else {
                     // End date reached, just update last executed time
