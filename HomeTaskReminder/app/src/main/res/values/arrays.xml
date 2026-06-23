@@ -10,9 +10,10 @@
     </string-array>
 
     <string-array name="frequency_units">
-        <item>DAYS</item>
-        <item>WEEKS</item>
-        <item>MONTHS</item>
-        <item>YEARS</item>
+        <item>Hours</item>
+        <item>Days</item>
+        <item>Weeks</item>
+        <item>Months</item>
+        <item>Years</item>
     </string-array>
 </resources>

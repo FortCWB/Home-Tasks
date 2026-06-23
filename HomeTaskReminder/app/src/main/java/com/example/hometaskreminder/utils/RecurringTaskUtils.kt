@@ -11,7 +11,7 @@ object RecurringTaskUtils {
      *
      * @param currentDueDate Current due date in milliseconds since epoch
      * @param frequency How many units between occurrences (must be positive)
-     * @param unit Time unit between occurrences: "DAYS", "WEEKS", "MONTHS", or "YEARS"
+     * @param unit Time unit between occurrences: "Hours", "Days", "Weeks", "Months", or "Years"
      * @param endDate Optional end date in milliseconds; if next date exceeds this, returns null
      * @return Next due date in milliseconds since epoch, or null if recurring should end or unit is invalid
      * @throws IllegalArgumentException if frequency is invalid or unit is unknown
@@ -23,15 +23,21 @@ object RecurringTaskUtils {
         endDate: Long?
     ): Long? {
         val nextDate = when (unit) {
-            "DAYS" -> addDays(currentDueDate, frequency)
-            "WEEKS" -> addDays(currentDueDate, frequency * 7)
-            "MONTHS" -> DateTimeUtils.addRecurringMonths(currentDueDate, frequency)
-            "YEARS" -> DateTimeUtils.addRecurringMonths(currentDueDate, frequency * 12)
+            "Hours" -> addHours(currentDueDate, frequency)
+            "Days" -> addDays(currentDueDate, frequency)
+            "Weeks" -> addDays(currentDueDate, frequency * 7)
+            "Months" -> DateTimeUtils.addRecurringMonths(currentDueDate, frequency)
+            "Years" -> DateTimeUtils.addRecurringMonths(currentDueDate, frequency * 12)
             else -> return null
         }
 
         // Check if next date is beyond end date
         return if (endDate != null && nextDate > endDate) null else nextDate
+    }
+
+    private fun addHours(millis: Long, hours: Int): Long {
+        val instant = Instant.ofEpochMilli(millis)
+        return instant.plus(hours.toLong(), ChronoUnit.HOURS).toEpochMilli()
     }
 
     private fun addDays(millis: Long, days: Int): Long {
@@ -82,15 +88,16 @@ object RecurringTaskUtils {
      * Generates a human-readable description of a recurring task's frequency.
      *
      * @param frequency How many units between occurrences
-     * @param unit Time unit: "DAYS", "WEEKS", "MONTHS", or "YEARS"
+     * @param unit Time unit: "Hours", "Days", "Weeks", "Months", or "Years"
      * @return User-friendly description, e.g., "Every 3 weeks" or "Every 1 day"
      */
     fun getRecurringDescription(frequency: Int, unit: String): String {
         val unitName = when (unit) {
-            "DAYS" -> if (frequency == 1) "day" else "days"
-            "WEEKS" -> if (frequency == 1) "week" else "weeks"
-            "MONTHS" -> if (frequency == 1) "month" else "months"
-            "YEARS" -> if (frequency == 1) "year" else "years"
+            "Hours" -> if (frequency == 1) "hour" else "hours"
+            "Days" -> if (frequency == 1) "day" else "days"
+            "Weeks" -> if (frequency == 1) "week" else "weeks"
+            "Months" -> if (frequency == 1) "month" else "months"
+            "Years" -> if (frequency == 1) "year" else "years"
             else -> "time"
         }
         return "Every $frequency $unitName"

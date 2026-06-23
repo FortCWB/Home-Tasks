@@ -146,7 +146,7 @@ class AlarmSchedulerTest {
             notificationTime = 480, // 8:00 AM
             isRecurring = true,
             recurringFrequency = 7,
-            recurringUnit = "DAYS"
+            recurringUnit = "Days"
         )
 
         // Act

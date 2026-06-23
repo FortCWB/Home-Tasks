@@ -65,10 +65,11 @@ class AppConfigTest {
     fun testFrequencyUnits() {
         assertNotNull("FREQUENCY_UNITS should not be null", AppConfig.FREQUENCY_UNITS)
         assertFalse("FREQUENCY_UNITS should not be empty", AppConfig.FREQUENCY_UNITS.isEmpty())
-        assertTrue("Should contain DAYS", AppConfig.FREQUENCY_UNITS.contains("DAYS"))
-        assertTrue("Should contain WEEKS", AppConfig.FREQUENCY_UNITS.contains("WEEKS"))
-        assertTrue("Should contain MONTHS", AppConfig.FREQUENCY_UNITS.contains("MONTHS"))
-        assertTrue("Should contain YEARS", AppConfig.FREQUENCY_UNITS.contains("YEARS"))
+        assertTrue("Should contain Hours", AppConfig.FREQUENCY_UNITS.contains("Hours"))
+        assertTrue("Should contain Days", AppConfig.FREQUENCY_UNITS.contains("Days"))
+        assertTrue("Should contain Weeks", AppConfig.FREQUENCY_UNITS.contains("Weeks"))
+        assertTrue("Should contain Months", AppConfig.FREQUENCY_UNITS.contains("Months"))
+        assertTrue("Should contain Years", AppConfig.FREQUENCY_UNITS.contains("Years"))
     }
 
     @Test

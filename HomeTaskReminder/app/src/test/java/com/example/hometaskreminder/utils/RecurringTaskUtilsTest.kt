@@ -12,7 +12,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate, 
             3, 
-            "DAYS", 
+            "Days", 
             null
         )
         
@@ -31,7 +31,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate, 
             3, 
-            "DAYS", 
+            "Days", 
             endDate
         )
         assertNotNull(nextDate)  // Feb 13 + 3 = Feb 16 < Feb 18 → not null
@@ -40,7 +40,7 @@ class RecurringTaskUtilsTest {
         val thenDate = RecurringTaskUtils.calculateNextDueDate(
             nextDate!!, 
             3, 
-            "DAYS", 
+            "Days", 
             endDate
         )
         assertNull(thenDate)  // Feb 16 + 3 = Feb 19 > Feb 18 → should be null
@@ -48,10 +48,10 @@ class RecurringTaskUtilsTest {
 
     @Test
     fun testRecurringDescription() {
-        val desc3Days = RecurringTaskUtils.getRecurringDescription(3, "DAYS")
+        val desc3Days = RecurringTaskUtils.getRecurringDescription(3, "Days")
         assertEquals("Every 3 days", desc3Days)
         
-        val desc1Month = RecurringTaskUtils.getRecurringDescription(1, "MONTHS")
+        val desc1Month = RecurringTaskUtils.getRecurringDescription(1, "Months")
         assertEquals("Every 1 month", desc1Month)
     }
 
@@ -65,7 +65,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             jan31,
             1,
-            "MONTHS",
+            "Months",
             null
         )
         
@@ -84,7 +84,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             jan31_2024,
             1,
-            "MONTHS",
+            "Months",
             null
         )
         
@@ -102,7 +102,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             jan31,
             3,
-            "MONTHS",
+            "Months",
             null
         )
         
@@ -119,7 +119,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate,
             0,
-            "DAYS",
+            "Days",
             null
         )
         
@@ -136,7 +136,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate,
             -5,
-            "DAYS",
+            "Days",
             null
         )
         
@@ -153,7 +153,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate,
             999,
-            "DAYS",
+            "Days",
             null
         )
         
@@ -200,7 +200,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             feb28_2024,
             1,
-            "DAYS",
+            "Days",
             null
         )
         
@@ -218,7 +218,7 @@ class RecurringTaskUtilsTest {
         val nextYear = RecurringTaskUtils.calculateNextDueDate(
             feb28_2026,
             365,
-            "DAYS",
+            "Days",
             null
         )
         
@@ -236,7 +236,7 @@ class RecurringTaskUtilsTest {
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate,
             2,
-            "WEEKS",
+            "Weeks",
             null
         )
         
@@ -252,7 +252,7 @@ class RecurringTaskUtilsTest {
         val nextYear = RecurringTaskUtils.calculateNextDueDate(
             baseDate,
             1,
-            "YEARS",
+            "Years",
             null
         )
         

@@ -154,7 +154,7 @@ class TaskViewModelTest {
             dueDate = System.currentTimeMillis(),
             isRecurring = true,
             recurringFrequency = 1,
-            recurringUnit = "DAYS",
+            recurringUnit = "Days",
             lastExecutedAt = 0
         )
         whenever(repository.getTaskById(taskId)).thenReturn(task)
@@ -177,7 +177,7 @@ class TaskViewModelTest {
             dueDate = System.currentTimeMillis(),
             isRecurring = true,
             recurringFrequency = 1,
-            recurringUnit = "DAYS",
+            recurringUnit = "Days",
             lastExecutedAt = 0
         )
         whenever(repository.getTaskById(taskId)).thenReturn(task)

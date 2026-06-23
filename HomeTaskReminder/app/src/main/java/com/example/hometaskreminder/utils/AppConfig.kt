@@ -28,7 +28,7 @@ object AppConfig {
 
     // Frequency Options
     val FREQUENCY_OPTIONS = listOf(1, 2, 3, 4, 6, 12)
-    val FREQUENCY_UNITS = listOf("DAYS", "WEEKS", "MONTHS", "YEARS")
+    val FREQUENCY_UNITS = listOf("Hours", "Days", "Weeks", "Months", "Years")
 
     // Constraints
     const val MIN_TITLE_LENGTH = 1

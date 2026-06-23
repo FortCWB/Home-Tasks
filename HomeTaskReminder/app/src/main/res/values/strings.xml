@@ -20,7 +20,7 @@
     <string name="edit">Edit</string>
     <string name="complete">Complete</string>
     <string name="snooze_15min">Snooze 15min</string>
-    <string name="no_end_date">No end date</string>
+    <string name="no_end_date">Select End Date</string>
     <string name="action_clear_completed">Clear Completed</string>
     <string name="recurring_one_time">Recurring: one-time task</string>
 </resources>

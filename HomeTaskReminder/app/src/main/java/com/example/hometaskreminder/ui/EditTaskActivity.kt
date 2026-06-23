@@ -89,6 +89,11 @@ class EditTaskActivity : AppCompatActivity() {
 
         indefiniteCheckBox.setOnCheckedChangeListener { _, isChecked ->
             endDateContainer.visibility = if (isChecked) LinearLayout.GONE else LinearLayout.VISIBLE
+            endDateButton.isEnabled = !isChecked
+            if (isChecked) {
+                selectedEndDate = null
+                endDateButton.text = getString(R.string.no_end_date)
+            }
         }
 
         saveButton.setOnClickListener { saveTask() }
@@ -207,9 +212,13 @@ class EditTaskActivity : AppCompatActivity() {
         }
 
         val selectedEndDateValue = selectedEndDate
-        if (selectedEndDateValue != null && selectedEndDateValue <= selectedDate) {
-            Toast.makeText(this, "End date must be after start date", Toast.LENGTH_SHORT).show()
-            return
+        if (selectedEndDateValue != null) {
+            val startDateOnly = DateTimeUtils.toLocalDate(selectedDate)
+            val endDateOnly = DateTimeUtils.toLocalDate(selectedEndDateValue)
+            if (endDateOnly < startDateOnly) {
+                Toast.makeText(this, "End date must be on or after start date", Toast.LENGTH_SHORT).show()
+                return
+            }
         }
 
         val frequency = frequencySpinner.selectedItem?.toString()?.toIntOrNull() ?: 1
@@ -229,7 +238,7 @@ class EditTaskActivity : AppCompatActivity() {
             description = description.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
         }
 
-        val frequencyUnit = frequencyUnitSpinner.selectedItem?.toString() ?: "DAYS"
+        val frequencyUnit = frequencyUnitSpinner.selectedItem?.toString() ?: "Days"
         val endDate = if (isRecurring && !indefiniteCheckBox.isChecked) selectedEndDate else null
 
         // Get the original task to preserve state
