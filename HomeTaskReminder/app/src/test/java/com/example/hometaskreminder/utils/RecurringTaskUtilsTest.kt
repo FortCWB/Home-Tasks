@@ -178,18 +178,33 @@ class RecurringTaskUtilsTest {
     }
 
     @Test
-    fun testInvalidUnitStringCaseSensitive() {
+    fun testLegacyUnitStringsAreSupported() {
         val baseDate = DateTimeUtils.toMillis(2026, 2, 13)
-        
-        // Unit strings are case-sensitive, lowercase should return null
+
         val nextDate = RecurringTaskUtils.calculateNextDueDate(
             baseDate,
             1,
-            "days",  // lowercase instead of DAYS
+            "DAYS",
+            null
+        )
+
+        assertNotNull("Legacy uppercase unit should still advance the due date", nextDate)
+        assertTrue("Next due date should be after the current date", nextDate!! > baseDate)
+    }
+
+    @Test
+    fun testInvalidUnitStringCaseSensitive() {
+        val baseDate = DateTimeUtils.toMillis(2026, 2, 13)
+        
+        // Invalid unit string should return null
+        val nextDate = RecurringTaskUtils.calculateNextDueDate(
+            baseDate,
+            1,
+            "invalid_unit",
             null
         )
         
-        assertNull("Lowercase unit should return null", nextDate)
+        assertNull("Unknown unit should return null", nextDate)
     }
 
     @Test

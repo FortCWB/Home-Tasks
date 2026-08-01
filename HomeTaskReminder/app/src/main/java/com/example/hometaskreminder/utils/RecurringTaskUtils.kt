@@ -22,7 +22,8 @@ object RecurringTaskUtils {
         unit: String,
         endDate: Long?
     ): Long? {
-        val nextDate = when (unit) {
+        val normalizedUnit = normalizeRecurringUnit(unit) ?: return null
+        val nextDate = when (normalizedUnit) {
             "Hours" -> addHours(currentDueDate, frequency)
             "Days" -> addDays(currentDueDate, frequency)
             "Weeks" -> addDays(currentDueDate, frequency * 7)
@@ -92,7 +93,8 @@ object RecurringTaskUtils {
      * @return User-friendly description, e.g., "Every 3 weeks" or "Every 1 day"
      */
     fun getRecurringDescription(frequency: Int, unit: String): String {
-        val unitName = when (unit) {
+        val normalizedUnit = normalizeRecurringUnit(unit)
+        val unitName = when (normalizedUnit) {
             "Hours" -> if (frequency == 1) "hour" else "hours"
             "Days" -> if (frequency == 1) "day" else "days"
             "Weeks" -> if (frequency == 1) "week" else "weeks"
@@ -101,5 +103,16 @@ object RecurringTaskUtils {
             else -> "time"
         }
         return "Every $frequency $unitName"
+    }
+
+    private fun normalizeRecurringUnit(unit: String): String? {
+        return when (unit.trim().lowercase()) {
+            "hours", "hour" -> "Hours"
+            "days", "day" -> "Days"
+            "weeks", "week" -> "Weeks"
+            "months", "month" -> "Months"
+            "years", "year" -> "Years"
+            else -> null
+        }
     }
 }

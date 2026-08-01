@@ -76,21 +76,15 @@ object AlarmScheduler {
                 // Schedule exact alarm so it fires at the precise notification time,
                 // even when the device is in Doze/idle mode.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-                    // SCHEDULE_EXACT_ALARM not granted by user yet — fall back to inexact.
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        notificationTimeMillis,
-                        pendingIntent
-                    )
-                    Log.w(TAG, "⚠ Exact-alarm permission not granted; alarm may be delayed for task ${task.id}")
+                    Log.e(TAG, "✗ Exact-alarm permission not granted; cannot guarantee exact delivery for task ${task.id}")
                 } else {
                     alarmManager.setExactAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,
                         notificationTimeMillis,
                         pendingIntent
                     )
+                    Log.d(TAG, "✓ ALARM SET - Task ${task.id} will notify in $minutesUntilNotification minutes")
                 }
-                Log.d(TAG, "✓ ALARM SET - Task ${task.id} will notify in $minutesUntilNotification minutes")
                 Log.d(TAG, "==============================")
             } else {
                 // Notification time is in the past, do not schedule
@@ -167,12 +161,7 @@ object AlarmScheduler {
             )
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    snoozeUntilMillis,
-                    pendingIntent
-                )
-                Log.w(TAG, "⚠ Exact-alarm permission not granted; snooze alarm may be delayed for task $taskId")
+                Log.e(TAG, "✗ Exact-alarm permission not granted; cannot guarantee snooze delivery for task $taskId")
             } else {
                 alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
