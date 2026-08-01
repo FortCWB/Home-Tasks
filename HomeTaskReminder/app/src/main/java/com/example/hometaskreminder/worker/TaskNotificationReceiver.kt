@@ -14,6 +14,7 @@ import io.hometaskreminder.utils.NotificationUtils
 import io.hometaskreminder.utils.RecurringTaskUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
@@ -29,14 +30,12 @@ class TaskNotificationReceiver : BroadcastReceiver() {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val database = TaskDatabase.getDatabase(context)
-                        val allTasks = database.taskDao().getAllTasks()
-                        allTasks.collect { tasks ->
-                            Log.d("TaskNotificationReceiver", "Found ${tasks.size} tasks to reschedule after boot")
-                            tasks.forEach { task ->
-                                if (!task.isCompleted && !io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
-                                    AlarmScheduler.scheduleTaskNotification(context, task)
-                                    Log.d("TaskNotificationReceiver", "Rescheduled alarm for task: ${task.title}")
-                                }
+                        val tasks = database.taskDao().getAllTasks().first()
+                        Log.d("TaskNotificationReceiver", "Found ${tasks.size} tasks to reschedule after boot")
+                        tasks.forEach { task ->
+                            if (!task.isCompleted && !io.hometaskreminder.utils.DateTimeUtils.isInPast(task.dueDate, task.notificationTime)) {
+                                AlarmScheduler.scheduleTaskNotification(context, task)
+                                Log.d("TaskNotificationReceiver", "Rescheduled alarm for task: ${task.title}")
                             }
                         }
                     } catch (e: IllegalStateException) {

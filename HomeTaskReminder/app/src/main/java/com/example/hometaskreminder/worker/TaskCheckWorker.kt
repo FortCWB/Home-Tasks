@@ -7,6 +7,7 @@ import androidx.core.app.ActivityCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import io.hometaskreminder.data.TaskDatabase
+import io.hometaskreminder.utils.AppConfig
 import io.hometaskreminder.utils.DateTimeUtils
 import io.hometaskreminder.utils.NotificationUtils
 import kotlinx.coroutines.flow.first
@@ -104,15 +105,19 @@ class TaskCheckWorker(
 
                 // Task is due today, check if notification time has come
                 if (taskLocalDate == currentLocalDate) {
-                    val taskHours = task.notificationTime / 60
-                    val taskMinutes = task.notificationTime % 60
-                    val taskMinutesSinceMidnight = taskHours * 60 + taskMinutes
-                    
-                    Log.d("TaskCheckWorker", "  → Due today at ${String.format("%02d:%02d", taskHours, taskMinutes)}")
-                    
-                    if (currentMinutesSinceMidnight < taskMinutesSinceMidnight) {
+                    val notificationTimeMillis = DateTimeUtils.applyNotificationTime(task.dueDate, task.notificationTime)
+                    val notificationWindowEnd = notificationTimeMillis + AppConfig.NOTIFICATION_FALLBACK_GRACE_MINUTES * 60 * 1000
+
+                    Log.d("TaskCheckWorker", "  → Due today at ${DateTimeUtils.formatDateTime(notificationTimeMillis)}")
+
+                    if (currentTime < notificationTimeMillis) {
                         Log.d("TaskCheckWorker", "    → Notification time hasn't arrived yet (waiting)")
-                        continue // Not time yet today
+                        continue
+                    }
+
+                    if (currentTime > notificationWindowEnd) {
+                        Log.d("TaskCheckWorker", "    → Too late to notify for exact alarm time, skipping")
+                        continue
                     }
 
                     // Check if we've already notified today

@@ -15,6 +15,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
+import org.mockito.ArgumentCaptor
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -189,6 +190,29 @@ class TaskViewModelTest {
         // updated task after DB write so the alarm can be scheduled for the next occurrence.
         verify(repository, org.mockito.Mockito.times(2)).getTaskById(taskId)
     }
+
+    @Test
+    fun testExecuteRecurringTaskUsesScheduledDueDateAsBaseForFirstExecution() = runTest {
+        val taskId = 1L
+        val scheduledDueDate = 1_700_000_000_000L
+        val lastExecutedAt = scheduledDueDate + 86_400_000L
+        val task = Task(
+            id = taskId,
+            title = "Recurring Task",
+            dueDate = scheduledDueDate,
+            isRecurring = true,
+            recurringFrequency = 1,
+            recurringUnit = "Days",
+            lastExecutedAt = lastExecutedAt
+        )
+        whenever(repository.getTaskById(taskId)).thenReturn(task)
+
+        viewModel.executeRecurringTask(taskId)
+
+        val captor = ArgumentCaptor.forClass(Long::class.java)
+        verify(repository).updateRecurringTaskNextOccurrence(eq(taskId), captor.capture(), any())
+        assertEquals(scheduledDueDate + 86_400_000L, captor.value)
+    }
 }
 
 // Helper class for testing - allows dependency injection
@@ -252,7 +276,7 @@ class TaskViewModelForTesting(
         try {
             val task = repository.getTaskById(id) ?: return@launch
             val currentTime = System.currentTimeMillis()
-            val baseDate = if (task.lastExecutedAt > 0) task.lastExecutedAt else task.dueDate
+            val baseDate = task.dueDate
             val nextDueDate = io.hometaskreminder.utils.RecurringTaskUtils.calculateNextDueDate(
                 baseDate,
                 task.recurringFrequency,

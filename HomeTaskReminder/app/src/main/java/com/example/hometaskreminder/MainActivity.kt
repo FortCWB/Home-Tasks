@@ -1,10 +1,13 @@
 package io.hometaskreminder
 
 import android.Manifest
+import android.app.AlarmManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
@@ -48,6 +51,7 @@ class MainActivity : AppCompatActivity() {
 
         NotificationUtils.createNotificationChannel(this)
         requestNotificationPermission()
+        requestExactAlarmPermissionIfNeeded()
 
         recyclerView = findViewById(R.id.recyclerView)
         fab = findViewById(R.id.fab)
@@ -260,6 +264,24 @@ class MainActivity : AppCompatActivity() {
             }
         } else {
             android.util.Log.d("MainActivity", "Android < 13 (TIRAMISU), notification permission not required")
+        }
+    }
+
+    private fun requestExactAlarmPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(AlarmManager::class.java)
+            if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                android.util.Log.w("MainActivity", "Exact alarm permission not granted; requesting schedule exact alarm access")
+                try {
+                    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                        .setData(Uri.parse("package:$packageName"))
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    android.util.Log.e("MainActivity", "Unable to open exact alarm settings: ${e.message}", e)
+                }
+            } else {
+                android.util.Log.d("MainActivity", "✓ Exact alarm permission already granted or not required")
+            }
         }
     }
 }

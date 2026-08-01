@@ -6,6 +6,7 @@ package io.hometaskreminder.utils
 object AppConfig {
     // Notification Configuration
     const val NOTIFICATION_CHECK_INTERVAL_MINUTES = 15L
+    const val NOTIFICATION_FALLBACK_GRACE_MINUTES = 1
     const val NOTIFICATION_CHANNEL_ID = "task_reminder"
     const val NOTIFICATION_CHANNEL_NAME = "Task Reminders"
     const val SNOOZE_DURATION_MINUTES = 15

@@ -78,8 +78,7 @@ class AddTaskActivity : AppCompatActivity() {
         }
 
         indefiniteCheckBox.setOnCheckedChangeListener { _, isChecked ->
-            endDateContainer.visibility = if (isChecked) LinearLayout.GONE else LinearLayout.VISIBLE
-            endDateButton.isEnabled = !isChecked
+            updateEndDateButtonState(isChecked)
             if (isChecked) {
                 selectedEndDate = null
                 endDateButton.text = getString(R.string.no_end_date)
@@ -109,6 +108,14 @@ class AddTaskActivity : AppCompatActivity() {
             today.dayOfMonth
         )
         dialog.show()
+    }
+
+    private fun updateEndDateButtonState(isIndefinite: Boolean) {
+        endDateContainer.visibility = if (isIndefinite) LinearLayout.GONE else LinearLayout.VISIBLE
+        endDateButton.isEnabled = !isIndefinite
+        endDateButton.isClickable = !isIndefinite
+        endDateButton.isFocusable = !isIndefinite
+        endDateButton.alpha = if (isIndefinite) 0.5f else 1.0f
     }
 
     private fun updateDateButtonText() {
